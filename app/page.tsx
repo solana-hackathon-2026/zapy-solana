@@ -1,12 +1,14 @@
 import { InvoiceListArt, NewInvoiceArt, VoiceArt } from "@/components/landing/art/panel";
 import { ScanArt, SignArt, VerifiedArt } from "@/components/landing/art/payments";
 import { AtomicArt, ShareArt, SplitArt } from "@/components/landing/art/taxes";
+import { BuiltWith } from "@/components/landing/built-with";
 import { Cta } from "@/components/landing/cta";
 import { FeatureSection, type Feature } from "@/components/landing/feature-section";
 import { Footer } from "@/components/landing/footer";
 import { Hero } from "@/components/landing/hero";
 import { Navbar } from "@/components/landing/navbar";
 import { SmoothScroll } from "@/components/landing/smooth-scroll";
+import { SideBolt } from "@/components/landing/side-bolt";
 import { SocialProof } from "@/components/landing/social-proof";
 import { LandingMotion } from "@/components/landing/landing-motion";
 
@@ -15,7 +17,7 @@ const FEATURES: Feature[] = [
   {
     id: "payments",
     title: ["Get", "paid"],
-    text: "Your client scans a Solana Pay code and pays in USDC on devnet. Tested with Solflare; Phantom on iPhone does not work yet. The exchange rate is simulated.",
+    text: "Your client scans a Solana Pay code and pays in USDC on devnet. Tested with Solflare and Phantom. The exchange rate is simulated.",
     link: { href: "/pay/demo", label: "demo payment" },
     cards: [
       {
@@ -98,9 +100,13 @@ export default function Home() {
       <SmoothScroll />
       <Navbar />
       {/* The top padding leaves room for the fixed navbar. */}
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-3 pt-20 md:px-6 md:pt-24">
+      <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-3 pt-20 md:px-6 md:pt-24">
+        <SideBolt />
         <main className="flex flex-col gap-24 md:gap-40">
-          <Hero />
+          <div className="flex flex-col gap-8">
+            <Hero />
+            <BuiltWith />
+          </div>
           {FEATURES.map((feature) => (
             <FeatureSection key={feature.id} {...feature} />
           ))}

@@ -7,8 +7,11 @@ describe("landing page", () => {
   const html = renderToStaticMarkup(createElement(Home));
 
   it("explains the product and says it runs on devnet", () => {
-    expect(html).toContain("invoicing for freelancers");
+    expect(html).toContain("Get paid from anywhere");
+    expect(html).toContain("tax share is split off");
     expect(html).toContain("Solana devnet");
+    // In the hero and in the footer.
+    expect(html.match(/Powered by Solana/g)).toHaveLength(2);
     expect(html).toContain("Never use real funds");
   });
 

@@ -8,7 +8,7 @@ import { cx } from "@/lib/ui/cx";
 import { formatAmount } from "@/lib/ui/format-amount";
 import { getBaseUrl } from "@/lib/url";
 import { CopyLink } from "./copy-link";
-import { HeroScene } from "./hero-scene";
+import { Hero, HeroCoin } from "./hero";
 import { QuickActions } from "./quick-actions";
 
 // Until invoices (#8) exist, Home shows the devnet demo invoice: the same amounts as /pay/demo.
@@ -48,22 +48,15 @@ export async function HomeView({ base = "" }: { base?: "" | "/demo" }) {
         title="Home"
         display
         actions={
-          demoPanel ? <Button disabled>+ New invoice</Button> : <ButtonLink href="/invoices">+ New invoice</ButtonLink>
+          <>
+            <HeroCoin />
+            {demoPanel ? <Button disabled>+ New invoice</Button> : <ButtonLink href="/invoices">+ New invoice</ButtonLink>}
+          </>
         }
       />
 
       {/* Hero: compact amounts beside the animated currency coin. */}
-      <GlassCard as="section" aria-labelledby="hero-title" className="grid gap-6 overflow-hidden md:grid-cols-2">
-        <div className="flex flex-col justify-center gap-2">
-          <h2 id="hero-title" className="text-3xl font-bold">
-            Get paid in seconds
-          </h2>
-          <p className="max-w-sm text-fg-muted">
-            Send a link, your client pays in USDC on Solana, and your tax share is set aside in the same payment.
-          </p>
-        </div>
-        <HeroScene received={formatAmount(demo.totalUnits, "USDC")} tax={formatAmount(demo.taxUnits, "USDC")} />
-      </GlassCard>
+      <Hero received={formatAmount(demo.totalUnits, "USDC")} tax={formatAmount(demo.taxUnits, "USDC")} />
       <QuickActions base={base} unheardReplies={DEMO_CONVERSATIONS.reduce((sum, c) => sum + unheardReplies(c), 0)} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">

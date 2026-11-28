@@ -1,6 +1,5 @@
 import { generateKeyPairSigner, isAddress } from "@solana/kit";
 import { notFound, redirect } from "next/navigation";
-import { ZapyLogo } from "@/components/brand";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { GlassCard } from "@/components/ui";
 import { checkoutStore } from "@/lib/checkout/data";
@@ -12,6 +11,7 @@ import { isId } from "@/lib/invoices/input";
 import { DEMO_INVOICE_ID, demoSetupProblem, getPaymentRequest } from "@/lib/payments";
 import { findPayments } from "@/lib/solana/find";
 import { summarizePayments } from "@/lib/solana/verify";
+import { HomeLogo } from "./home-logo";
 import { PayScreen, usdc } from "./pay-screen";
 import { PayWays } from "./pay-ways";
 import PaymentStatus from "./payment-status";
@@ -40,7 +40,8 @@ async function invoicePayment(id: string, reference: string | null) {
   const { state, quoteId } = await invoiceState(store, invoice);
 
   const screen = {
-    badge: "Devnet · simulated rate",
+    badge: "Devnet",
+    simulatedRate: true,
     title: `Invoice ${invoice.number}`,
     from: invoice.freelancer.displayName,
     description: invoice.description,
@@ -118,7 +119,8 @@ async function demoPayment(reference: string | null) {
 
   return (
     <PayScreen
-      badge={`Devnet demo${payment.simulatedRate ? " · simulated rate" : ""}`}
+      badge="Devnet demo"
+      simulatedRate={payment.simulatedRate}
       title={payment.label}
       eurCents={payment.eurCents}
       amounts={payment}
@@ -134,7 +136,7 @@ function DemoSetupNeeded({ problem }: { problem: string }) {
   return (
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-4 p-6">
       <div className="flex items-center justify-between gap-3">
-        <ZapyLogo tagline="Secure payment" />
+        <HomeLogo />
         <ThemeToggle />
       </div>
       <GlassCard as="section" className="flex flex-col gap-3">

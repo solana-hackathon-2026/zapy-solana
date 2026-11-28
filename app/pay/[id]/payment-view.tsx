@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { buttonStyles } from "@/components/ui";
+import { ButtonLink, buttonStyles } from "@/components/ui";
 import type { CheckoutState } from "@/lib/checkout/types";
 
 export type PaymentViewProps = {
@@ -44,6 +44,9 @@ export function PaymentView({ state, amount, retryHref, children }: PaymentViewP
                 View transaction
               </a>
             )}
+            <ButtonLink href="/" size="lg" className="w-full">
+              Back to Zapy
+            </ButtonLink>
           </div>
         )}
         {state.status === "review" && (

@@ -59,8 +59,8 @@
 }
 
 /*
- * Light theme: white with soft pink, light turquoise and peach hues behind frosted, glossy cards.
- * Buttons blend light turquoise into soft pink; the logo blends orange into pink.
+ * Light theme: white with light turquoise and peach hues (a touch of pink) behind frosted cards.
+ * Buttons blend light turquoise into soft orange; pink stays a small accent in the logo.
  */
 :root[data-theme="light"] {
   color-scheme: light;
@@ -71,7 +71,7 @@
 
   --accent: #a84a00;
   --accent-from: #9ee7de;
-  --accent-to: #ffb8d4;
+  --accent-to: #ffc890;
   --on-accent: #18222b;
 
   --tax: #005a70;
@@ -85,7 +85,7 @@
   --surface: rgb(255 255 255 / 0.42);
   --surface-solid: rgb(255 255 255 / 0.97);
   --control: rgb(255 255 255 / 0.75);
-  --hover: rgb(255 95 162 / 0.09);
+  --hover: rgb(255 150 60 / 0.1);
   --line: rgb(30 60 70 / 0.14);
   --control-line: #6c7c84;
 
@@ -97,9 +97,9 @@
   --glass-rim-high: rgb(255 255 255 / 1);
   --glass-rim-low: rgb(110 210 200 / 0.75);
   --glass-gloss: rgb(255 255 255 / 0.55);
-  --glass-gloss-strong: rgb(255 150 190 / 0.45);
+  --glass-gloss-strong: rgb(255 190 130 / 0.4);
 
-  --blob-pink: #ffbfdc;
+  --blob-pink: #ffe3d0;
   --blob-cyan: #a6ece4;
   --blob-violet: #ffd2a6;
   --blob-opacity: 0.75;

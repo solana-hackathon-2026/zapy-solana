@@ -34,13 +34,16 @@ const COLUMNS = [
 
 export function Footer() {
   return (
-    <footer className="mt-12 flex flex-col gap-8 border-t border-line px-2 py-8">
-      <ZapyLogo />
-      <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
+    <footer className="mt-12 flex flex-col items-center gap-8 border-t border-line px-2 py-8 text-center">
+      <div className="flex flex-col items-center gap-3">
+        <ZapyLogo />
+        <p className="rounded-full border border-line px-4 py-1 text-sm font-semibold">Powered by Solana</p>
+      </div>
+      <div className="grid w-full grid-cols-2 gap-6 md:grid-cols-4">
         {COLUMNS.map((column) => (
           <nav key={column.title} aria-label={column.title}>
             <h2 className="text-sm font-semibold text-fg-muted">{column.title}</h2>
-            <ul className="mt-2 flex flex-col">
+            <ul className="mt-2 flex flex-col items-center">
               {column.links.map((link) => (
                 <li key={link.href}>
                   <a href={link.href} className="inline-flex min-h-touch items-center hover:underline">

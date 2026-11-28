@@ -163,7 +163,7 @@ function Bubble({ message, client }: { message: InboxMessage; client: string }) 
           "relative flex max-w-[34rem] flex-col gap-2 rounded-card px-4 py-3",
           mine
             ? "rounded-br-md bg-linear-to-br from-accent-from/30 to-accent-to/30 shadow-[inset_0_1px_0_var(--glass-edge)]"
-            : "glass rounded-bl-md",
+            : "bubble-client rounded-bl-md backdrop-blur-md",
         )}
       >
         <header className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">

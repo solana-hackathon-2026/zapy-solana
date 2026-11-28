@@ -23,6 +23,8 @@ describe("PaymentView", () => {
     expect(html).toContain("Payment complete");
     expect(html).toContain("1.100000 USDC");
     expect(html).toContain("/tx/abc?cluster=devnet");
+    expect(html).toContain('href="/"');
+    expect(html).toContain("Back to Zapy");
     expect(html).not.toContain("solana:pay");
   });
 
