@@ -6,7 +6,8 @@ import { DEFAULT_VOICE_ID, TONES, type Tone } from "./voices";
 // Without ELEVENLABS_API_KEY it runs in simulated mode and returns no audio.
 
 /** Why there is no live audio, or null when ElevenLabs is called. */
-export type SimulatedReason = "no_key" | "production";
+/** "demo": nobody is signed in, so the public demo gets the text and the browser voice only. */
+export type SimulatedReason = "no_key" | "production" | "demo";
 
 /**
  * Live audio spends ElevenLabs credits, so a production build (Vercel, or `npm run build` +
@@ -52,8 +53,13 @@ export type VoiceNote =
   | { mode: "live"; audioBase64: string; usedDefaultVoice: boolean }
   | { mode: "simulated"; audioBase64: null; simulatedReason: SimulatedReason };
 
-export async function generateVoiceNote(text: string, options: VoiceOptions): Promise<VoiceNote> {
-  const reason = simulatedReason();
+export async function generateVoiceNote(
+  text: string,
+  options: VoiceOptions,
+  { signedIn = true }: { signedIn?: boolean } = {},
+): Promise<VoiceNote> {
+  // Visitors without a session never spend ElevenLabs credits.
+  const reason = signedIn ? simulatedReason() : "demo";
   if (reason) return { mode: "simulated", audioBase64: null, simulatedReason: reason };
   try {
     return { mode: "live", audioBase64: await speak(text, options), usedDefaultVoice: false };

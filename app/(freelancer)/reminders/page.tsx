@@ -13,6 +13,7 @@ import {
   LIMITS,
   nextStep,
 } from "@/lib/reminders/wizard";
+import { canUseBrowserVoice, speakWithBrowser, stopBrowserVoice } from "@/lib/reminders/browser-voice";
 import { cx } from "@/lib/ui/cx";
 
 type Preview = {
@@ -21,7 +22,7 @@ type Preview = {
   mode: "live" | "simulated";
   audioBase64: string | null;
   usedDefaultVoice?: boolean;
-  simulatedReason?: "no_key" | "production";
+  simulatedReason?: "no_key" | "production" | "demo" | "error";
 };
 
 const LANGUAGE_OPTIONS = [
@@ -114,6 +115,9 @@ export default function Page() {
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [speaking, setSpeaking] = useState(false);
+  // Stop the browser voice when leaving the page.
+  useEffect(() => stopBrowserVoice, []);
   // The running preview request, so a change to the form can cancel it.
   const requestRef = useRef<AbortController | null>(null);
   // Nothing is saved before the saved state was read. Otherwise the first save writes the demo
@@ -193,6 +197,8 @@ export default function Page() {
     setLoading(true);
     setError("");
     setPreview(null);
+    stopBrowserVoice();
+    setSpeaking(false);
     setApproved(false);
     setSent(false);
     try {
@@ -208,6 +214,12 @@ export default function Page() {
       });
       const data = await response.json().catch(() => null);
       if (!response.ok || !data) {
+        if (data?.code === "VOICE_UNAVAILABLE" && data.text) {
+          // ElevenLabs failed, but the text is ready: keep going with the browser voice.
+          setPreview({ text: data.text, translation: null, mode: "simulated", audioBase64: null, simulatedReason: "error" });
+          setFurthest(ALL_DONE);
+          setStep(ALL_DONE);
+        }
         setError(
           data?.code === "VOICE_UNAVAILABLE"
             ? voiceErrorMessage(data.httpStatus, data.reason)
@@ -391,8 +403,12 @@ export default function Page() {
             {preview.mode === "simulated" ? (
               <Badge tone="warning">
                 {preview.simulatedReason === "production"
-                  ? "Simulated: live audio is off online for now"
-                  : "Simulated: no ElevenLabs key, no audio"}
+                  ? "Browser voice: live ElevenLabs audio is off online for now"
+                  : preview.simulatedReason === "demo"
+                    ? "Browser voice: sign in for the ElevenLabs voice"
+                    : preview.simulatedReason === "error"
+                      ? "Browser voice: ElevenLabs did not answer"
+                      : "Browser voice: no ElevenLabs key"}
               </Badge>
             ) : (
               <Badge tone="success">Live: ElevenLabs voice</Badge>
@@ -415,6 +431,24 @@ export default function Page() {
           )}
           {preview.audioBase64 && (
             <audio controls src={`data:audio/mpeg;base64,${preview.audioBase64}`} className="w-full" />
+          )}
+          {!preview.audioBase64 && canUseBrowserVoice() && (
+            <div>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  if (speaking) {
+                    stopBrowserVoice();
+                    setSpeaking(false);
+                    return;
+                  }
+                  setSpeaking(true);
+                  speakWithBrowser(preview.text, form.language, Number(form.speed), () => setSpeaking(false));
+                }}
+              >
+                {speaking ? "■ Stop" : "▶ Listen with browser voice"}
+              </Button>
+            </div>
           )}
           <label className="flex min-h-touch items-center gap-3">
             <input type="checkbox" className="size-5" checked={approved} onChange={(e) => setApproved(e.target.checked)} />
