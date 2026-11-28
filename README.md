@@ -17,7 +17,8 @@ Test deployment: https://zapy-three.vercel.app/pay/demo
 | Transaction request, QR page, on-chain verification | Demo invoice only. Paid on devnet with Solflare; [Phantom iOS fails](https://github.com/solana-hackathon-2026/zapy-solana/issues/36) |
 | Database schema | Applied to the hosted Supabase project, [account isolation checked](supabase/README.md#account-isolation) |
 | Phone login | [Built](app/api/auth/README.md), real text message received and used to sign in on a local machine; not deployed |
-| Invoices | [List, new and detail](lib/invoices/README.md) save to the database; an invoice cannot be paid online yet. The public demo uses sample data |
+| Invoices | [List, new and detail](lib/invoices/README.md) save to the database; they show no payment link yet. The public demo uses sample data |
+| Paying a stored invoice | [Quote, charge and record at `/pay/<id>`](lib/checkout/README.md), not yet tried with a real wallet |
 | Clients | Screens and server actions for the client list |
 | Tax folder | Built with sample data: [Spain, US and France scenarios](#tax-folder-scenarios), CSV export for the accountant |
 | Exchange rate | Simulated fixed rate |

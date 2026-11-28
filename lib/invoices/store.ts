@@ -20,7 +20,7 @@ type Row = {
   clients: { name: string } | null;
 };
 
-/** The public page where the client pays. Paying it arrives with stored payment requests (#9). */
+/** The public page where the client pays (lib/checkout). */
 export const paymentPath = (invoiceId: string) => `/pay/${invoiceId}`;
 
 export type StoredInvoice = Invoice & { paymentPath: string };
