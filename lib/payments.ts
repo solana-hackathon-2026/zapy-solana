@@ -15,6 +15,8 @@ export type PaymentRequest = {
   totalUnits: bigint;
   mainUnits: bigint;
   taxUnits: bigint;
+  /** Whole percentage set aside for taxes. */
+  taxPercent: number;
 };
 
 export const DEMO_INVOICE_ID = "demo";
@@ -22,7 +24,7 @@ export const DEMO_LABEL = "Zapy demo invoice";
 const DEMO_EUR_CENTS = 100n;
 const DEMO_TAX_PERCENT = 20;
 
-export type DemoAmounts = Split & { eurCents: bigint; rateE8: bigint; simulatedRate: boolean };
+export type DemoAmounts = Split & { eurCents: bigint; rateE8: bigint; simulatedRate: boolean; taxPercent: number };
 
 /** The demo invoice's amounts. The home page and the pay page both read them here, so they always match. */
 export async function demoInvoiceAmounts(): Promise<DemoAmounts> {
@@ -31,6 +33,7 @@ export async function demoInvoiceAmounts(): Promise<DemoAmounts> {
     eurCents: DEMO_EUR_CENTS,
     rateE8: rate.rateE8,
     simulatedRate: rate.simulated,
+    taxPercent: DEMO_TAX_PERCENT,
     ...splitPayment(eurCentsToUsdcUnits(DEMO_EUR_CENTS, rate.rateE8), DEMO_TAX_PERCENT),
   };
 }

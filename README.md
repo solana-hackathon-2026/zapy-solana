@@ -57,8 +57,15 @@ payout wallet and tax wallet in one signature, then saves a receipt account on c
 - `getPayInvoiceInstruction(...)` gives the bare instruction, `findReceiptAddress(payoutWallet, invoiceId)`
   the receipt account (it exists once the invoice is paid), and `splitOnChain(amount, taxBps)` the
   split the program will make.
-- Not wired into the pages yet. Before switching, check that `lib/solana/verify.ts` accepts the
-  program's inner transfers, and try one payment on devnet.
+- The app calls it only when the server variable `ZAPY_USE_PROGRAM` is `1`
+  (`lib/solana/checkout.ts`). Otherwise, or for a tax share over 50%, the payment is two plain USDC
+  transfers. Verification on chain is the same for both: it checks the balances that arrived.
+- The receipt id is derived from the payment reference, so each payment link has its own receipt
+  and cannot be paid twice. The payer also pays the receipt's rent, about 0.0015 SOL per payment on
+  devnet, which is not returned.
+- Known limit: anyone who knows a receipt id and the payout wallet can create that receipt by
+  paying a tiny amount, which blocks that payment link. A receipt alone does not prove that the
+  right amount was paid.
 
 Build locally (optional): `anchor build` with Anchor 0.30.1, or open the file in
 [Solana Playground](https://beta.solpg.io).
