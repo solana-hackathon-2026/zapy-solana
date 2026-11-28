@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
 import { PaymentView } from "@/app/pay/[id]/payment-view";
 import { GlassCard } from "@/components/ui";
-import type { PaymentSummary } from "@/lib/solana/verify";
+import type { CheckoutState } from "@/lib/checkout/types";
 
-const states: PaymentSummary[] = [
+const states: CheckoutState[] = [
   { status: "paid", signature: "sample" },
   { status: "review", signature: "sample", code: "MAIN_AMOUNT_MISMATCH" },
+  { status: "expired" },
+  { status: "void" },
   { status: "pending" },
 ];
 
@@ -18,7 +20,7 @@ export default function PayStatesPage() {
       <h1 className="text-2xl font-bold">Payment states (sample data)</h1>
       {states.map((state) => (
         <GlassCard key={state.status} as="section" className="flex flex-col items-center gap-4 text-center">
-          <PaymentView state={state} amount="1.100000 USDC">
+          <PaymentView state={state} amount="1.100000 USDC" retryHref="/dev/pay">
             <p className="text-fg-muted">QR code and wallet button go here.</p>
           </PaymentView>
         </GlassCard>

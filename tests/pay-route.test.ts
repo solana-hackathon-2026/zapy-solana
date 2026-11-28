@@ -3,6 +3,7 @@ import { POST } from "@/app/api/pay/[id]/route";
 import { findPayments } from "@/lib/solana/find";
 import { buildPaymentTransaction } from "@/lib/solana/build";
 
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/payments", () => ({
   getPaymentRequest: async () => ({ payoutWallet: "payout", taxWallet: "tax" }),
 }));
@@ -45,7 +46,7 @@ describe("POST /api/pay/[id]", () => {
 
   it("allows a retry after a transaction that moved no money", async () => {
     vi.mocked(findPayments).mockResolvedValue([
-      { signature: "s", result: { ...underpaid, code: "TX_FAILED", mainReceived: 0n } },
+      { signature: "s", result: { ...underpaid, code: "TX_FAILED", mainReceived: 0n }, paidAt: new Date() },
     ]);
     expect((await pay()).status).toBe(200);
   });
@@ -54,7 +55,7 @@ describe("POST /api/pay/[id]", () => {
     ["ALREADY_PAID", { ok: true } as const],
     ["PAYMENT_IN_REVIEW", underpaid],
   ])("refuses with %s", async (code, result) => {
-    vi.mocked(findPayments).mockResolvedValue([{ signature: "s", result }]);
+    vi.mocked(findPayments).mockResolvedValue([{ signature: "s", result, paidAt: new Date() }]);
     const response = await pay();
     expect(response.status).toBe(409);
     expect(await response.json()).toMatchObject({ code });

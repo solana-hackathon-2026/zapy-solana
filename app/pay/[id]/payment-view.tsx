@@ -1,20 +1,22 @@
 import type { ReactNode } from "react";
 import { ButtonLink, buttonStyles } from "@/components/ui";
-import type { PaymentSummary } from "@/lib/solana/verify";
+import type { CheckoutState } from "@/lib/checkout/types";
 
 export type PaymentViewProps = {
-  state: PaymentSummary;
+  state: CheckoutState;
   /** The amount to pay, ready to read, with its currency. */
   amount: string;
+  /** Where to get a new amount once this one expired. */
+  retryHref?: string;
   /** The ways to pay. Shown only while nothing has been received. */
-  children: ReactNode;
+  children?: ReactNode;
 };
 
 const explorerUrl = (signature: string) =>
   `https://explorer.solana.com/tx/${signature}?cluster=devnet`;
 
 /** What the payer sees in each state. No data fetching, so it can be previewed and tested. */
-export function PaymentView({ state, amount, children }: PaymentViewProps) {
+export function PaymentView({ state, amount, retryHref, children }: PaymentViewProps) {
   return (
     <>
       {state.status === "pending" && children}
@@ -32,14 +34,16 @@ export function PaymentView({ state, amount, children }: PaymentViewProps) {
             <p className="text-fg-muted">
               The freelancer and the tax wallet received their shares. You can close this page.
             </p>
-            <a
-              className={buttonStyles({ variant: "secondary", size: "lg", className: "w-full" })}
-              href={explorerUrl(state.signature)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              View transaction
-            </a>
+            {state.signature && (
+              <a
+                className={buttonStyles({ variant: "secondary", size: "lg", className: "w-full" })}
+                href={explorerUrl(state.signature)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                View transaction
+              </a>
+            )}
             <ButtonLink href="/" size="lg" className="w-full">
               Back to Zapy
             </ButtonLink>
@@ -49,9 +53,30 @@ export function PaymentView({ state, amount, children }: PaymentViewProps) {
           <>
             <p className="font-medium">Payment received, needs review</p>
             <p className="text-sm text-fg-muted">Do not pay again.</p>
-            <a className="text-sm underline" href={explorerUrl(state.signature)} target="_blank" rel="noreferrer">
-              View transaction
-            </a>
+            {state.signature && (
+              <a className="text-sm underline" href={explorerUrl(state.signature)} target="_blank" rel="noreferrer">
+                View transaction
+              </a>
+            )}
+          </>
+        )}
+        {state.status === "expired" && (
+          <>
+            <p className="font-medium">This amount has expired</p>
+            <p className="text-sm text-fg-muted">
+              If you already paid, do not pay again. Otherwise, get the current amount.
+            </p>
+            {retryHref && (
+              <a className={buttonStyles({ size: "lg", className: "w-full" })} href={retryHref}>
+                Get a new amount
+              </a>
+            )}
+          </>
+        )}
+        {state.status === "void" && (
+          <>
+            <p className="font-medium">This invoice was cancelled</p>
+            <p className="text-sm text-fg-muted">There is nothing to pay.</p>
           </>
         )}
       </div>

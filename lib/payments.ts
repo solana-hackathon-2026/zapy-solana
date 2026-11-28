@@ -53,10 +53,9 @@ export function demoSetupProblem(): string | null {
 }
 
 /**
- * Risk-test invoice configured only through server environment variables.
- * The reference comes from the URL because there is no database yet. Amounts and
- * destinations never come from the browser.
- * TODO: replace with the payment_requests table.
+ * Demo invoice configured only through server environment variables. Its reference comes
+ * from the URL and its payments are not stored; stored invoices are in lib/checkout.
+ * Amounts and destinations never come from the browser.
  */
 export async function getPaymentRequest(
   invoiceId: string,
