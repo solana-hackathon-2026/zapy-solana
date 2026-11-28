@@ -30,10 +30,12 @@ describe("invoice detail", () => {
   const detail = async (props: Parameters<typeof InvoiceDetail>[0]) =>
     renderToStaticMarkup(await InvoiceDetail(props));
 
-  it("offers no payment link for a real invoice", async () => {
-    const html = await detail({ invoice });
-    expect(html).not.toContain("/pay/");
-    expect(html).toContain("cannot pay this invoice online yet");
+  it("offers a real invoice its own payment link, never the demo's", async () => {
+    const url = `https://zapy.example/pay/${invoice.id}`;
+    const payment = { status: "open", walletsReady: true, checkFailed: false, url } as const;
+    const html = await detail({ invoice, payment });
+    expect(html).toContain(url);
+    expect(html).not.toContain("/pay/demo");
   });
 
   it("keeps the demo payment link in the public demo", async () => {
