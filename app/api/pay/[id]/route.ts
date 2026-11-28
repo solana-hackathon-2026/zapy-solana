@@ -1,6 +1,6 @@
 import { isAddress } from "@solana/kit";
 import { getPaymentRequest } from "@/lib/payments";
-import { buildPaymentTransaction } from "@/lib/solana/build";
+import { buildCheckoutTransaction } from "@/lib/solana/checkout";
 import { findPayments } from "@/lib/solana/find";
 import { getDevnetRpc } from "@/lib/solana/rpc";
 import { summarizePayments } from "@/lib/solana/verify";
@@ -64,7 +64,7 @@ export async function POST(request: Request, context: Context) {
   try {
     const rpc = await getDevnetRpc();
     const { value: lifetime } = await rpc.getLatestBlockhash().send();
-    const transaction = await buildPaymentTransaction({ ...payment, payer: account, lifetime });
+    const transaction = await buildCheckoutTransaction({ ...payment, payer: account, lifetime });
     return Response.json({ transaction, message: "Devnet USDC payment" }, { headers });
   } catch (cause) {
     console.error("Could not build payment transaction", cause);

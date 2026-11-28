@@ -6,6 +6,7 @@ import {
   getCreateAssociatedTokenIdempotentInstruction,
   TOKEN_PROGRAM_ADDRESS,
 } from "@solana-program/token";
+import { getAddMemoInstruction } from "@solana-program/memo";
 import {
   AccountRole,
   address,
@@ -116,10 +117,15 @@ export async function getPayInvoiceInstruction(input: PayInvoiceInput): Promise<
  * `reference` is appended as an extra read-only account, so `findReference` still finds the payment.
  */
 export async function buildProgramPaymentTransaction(
-  input: PayInvoiceInput & { reference: Address; lifetime: { blockhash: Blockhash; lastValidBlockHeight: bigint } },
+  input: PayInvoiceInput & {
+    reference: Address;
+    lifetime: { blockhash: Blockhash; lastValidBlockHeight: bigint };
+    /** Public on chain: never put personal data in it. */
+    memo?: string;
+  },
 ): Promise<string> {
   const signer = createNoopSigner(input.payer);
-  const instructions: Instruction[] = [];
+  const instructions: Instruction[] = input.memo ? [getAddMemoInstruction({ memo: input.memo })] : [];
   // The program needs both destination USDC accounts to exist.
   for (const owner of [input.payoutWallet, input.taxWallet]) {
     instructions.push(

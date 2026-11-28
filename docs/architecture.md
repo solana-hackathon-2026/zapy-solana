@@ -9,6 +9,8 @@ One Next.js application (web and API) with Supabase for data.
 3. The server builds an unsigned transaction: a public memo with the invoice id, two
    idempotent token account creations and two USDC transfers, with a unique reference
    key. The payer pays the network fee.
+   With `ZAPY_USE_PROGRAM=1` the two transfers are replaced by one `pay_invoice` call to the
+   Zapy program, which also saves a receipt.
 4. The wallet signs and sends it.
 5. The server finds transactions by reference and verifies success, mint, both destinations and
    both amounts.
