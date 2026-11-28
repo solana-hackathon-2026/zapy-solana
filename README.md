@@ -32,6 +32,7 @@ used are test tokens with no value.
 | Demo payment: Solana Pay QR, split and on-chain verification | Paid on devnet from the published site with Solflare and with Phantom on iOS |
 | Integer money and payment split | Implemented, unit tested |
 | Database | Supabase, [account isolation checked](supabase/README.md#account-isolation) |
+| Panel home | Signed in: invoice totals by status and recorded payments from the database. The public demo shows a demo invoice |
 | Phone login (Vonage Verify) | [Live](app/api/auth/README.md): a real text message with a code signs in |
 | Settings: wallets and tax share | Screen and server built; linking from a wallet app not verified here |
 | Clients | List and new client, saved in the database. No screens to edit or delete yet |
