@@ -1,0 +1,13 @@
+[toolchain]
+anchor_version = "0.30.1"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+zapy = "BZBgXsi8woRijDmjVzYXGNHCWpkeMkLLh8tpwNXXaroA"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
