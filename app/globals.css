@@ -2,6 +2,14 @@
 @import "../styles/tokens.css";
 
 @layer base {
+  /* Sidebar width; PanelNav sets data-nav="collapsed" for the icon rail. */
+  :root {
+    --nav-width: var(--spacing-sidebar);
+  }
+  :root[data-nav="collapsed"] {
+    --nav-width: 5rem;
+  }
+
   html {
     background: var(--bg);
     /* Keeps focused elements clear of the fixed mobile tab bar (WCAG 2.2, 2.4.11). */
@@ -27,6 +35,12 @@
       radial-gradient(44rem 44rem at 20% 100%, var(--blob-violet), transparent 60%);
   }
 
+  /* Sliders and checkboxes in the brand color instead of the browser blue. */
+  input[type="range"],
+  input[type="checkbox"] {
+    accent-color: var(--accent);
+  }
+
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
@@ -44,13 +58,99 @@
 }
 
 /* Glass surface: opaque by default, translucent only where backdrop-filter works. */
+/*
+ * Glossy "liquid glass" surface, in three layers:
+ * 1. the frosted body: translucent fill + backdrop blur (opaque fallback where blur is missing),
+ * 2. a bevel: inset shadows that light the top-left edge and glow softly inside,
+ * 3. ::before = a bright rim that fades around the edge, ::after = a specular highlight
+ *    in the top-left corner. Both ignore the mouse. The element must be positioned
+ *    (relative, sticky or fixed) for them to line up.
+ */
 @utility glass {
-  border: 1px solid var(--line);
+  /* Own layer, so the ::before/::after (z-index -1) sit above the fill but under the text. */
+  isolation: isolate;
+  border: 1px solid var(--glass-border);
   background-color: var(--surface-solid);
+  box-shadow:
+    inset 1px 1px 0 -0.5px var(--glass-edge),
+    inset -1px -1px 0 -0.5px var(--glass-rim-low),
+    inset 0 0 24px var(--glass-glow),
+    0 2px 6px -2px var(--glass-shadow),
+    0 28px 70px -30px var(--glass-shadow);
 
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     background-color: var(--surface);
-    -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(170%);
-    backdrop-filter: blur(var(--blur-glass)) saturate(170%);
+    background-image: linear-gradient(160deg, var(--glass-sheen), transparent 55%);
+    -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(180%) brightness(1.04);
+    backdrop-filter: blur(var(--blur-glass)) saturate(180%) brightness(1.04);
+  }
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* Rim: a gradient drawn only in a 1px ring (the mask cuts out the middle). */
+  &::before {
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      var(--glass-rim-high),
+      transparent 35%,
+      transparent 70%,
+      var(--glass-rim-low)
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  /* Gloss: a soft light spot in the top-left corner. */
+  &::after {
+    background: radial-gradient(120% 60% at 15% -10%, var(--glass-gloss), transparent 60%);
+  }
+}
+
+/* A small raised glass pill, for the selected item in a list or a segmented control. */
+@utility glass-raised {
+  background-color: var(--control);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    0 1px 4px var(--glass-shadow);
+}
+
+/* A soft light that sweeps across a menu item once when it is clicked. */
+@utility nav-shimmer {
+  position: relative;
+  overflow: hidden;
+
+  &.is-flashing::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent 20%, var(--glass-gloss-strong) 50%, transparent 80%);
+    transform: translateX(-100%);
+    animation: nav-shimmer 600ms ease-out;
+  }
+}
+
+@keyframes nav-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Floating hero objects on Home: a slow bob, switched off with reduced motion. */
+@keyframes float {
+  50% {
+    transform: translateY(-8px) rotate(var(--tilt, 0deg));
   }
 }

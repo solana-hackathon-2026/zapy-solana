@@ -31,6 +31,21 @@
   --line: rgb(255 255 255 / 0.12);
   --control-line: #83839a;
 
+  /* The logo keeps these pinks in every theme. */
+  --brand-from: #ff74c0;
+  --brand-to: #ff2e9a;
+
+  /* Glass details: a light top edge, a soft sheen and a deep shadow make cards look like frosted glass. */
+  --glass-border: rgb(255 255 255 / 0.12);
+  --glass-edge: rgb(255 255 255 / 0.22);
+  --glass-sheen: rgb(255 255 255 / 0.05);
+  --glass-shadow: rgb(0 0 0 / 0.55);
+  --glass-glow: rgb(255 255 255 / 0.04);
+  --glass-rim-high: rgb(255 255 255 / 0.45);
+  --glass-rim-low: rgb(255 255 255 / 0.12);
+  --glass-gloss: rgb(255 255 255 / 0.03);
+  --glass-gloss-strong: rgb(255 255 255 / 0.25);
+
   --blob-pink: #ff3ea5;
   --blob-cyan: #3ee0ff;
   --blob-violet: #8b5cf6;
@@ -39,17 +54,21 @@
 }
 
 @media (prefers-color-scheme: light) {
+  /*
+   * Light theme: white with soft pink, lilac and sky-blue hues behind frosted, glossy cards.
+   * Buttons blend Phantom-style lilac into Zapy pink.
+   */
   :root {
     color-scheme: light;
 
-    --bg: #f4f2f8;
-    --text: #14131c;
-    --text-secondary: #45435a;
+    --bg: #f8f5fd;
+    --text: #1f1838;
+    --text-secondary: #4a4366;
 
     --accent: #b00860;
-    --accent-from: #ff74c0;
-    --accent-to: #ff2e9a;
-    --on-accent: #07070c;
+    --accent-from: #c3b3ff;
+    --accent-to: #ffa3d6;
+    --on-accent: #1f1838;
 
     --tax: #005a70;
 
@@ -59,14 +78,27 @@
     --danger: #a3211a;
     --on-danger: #ffffff;
 
-    --surface: rgb(255 255 255 / 0.72);
+    --surface: rgb(255 255 255 / 0.42);
     --surface-solid: rgb(255 255 255 / 0.97);
-    --control: rgb(255 255 255 / 0.8);
-    --hover: rgb(20 19 28 / 0.06);
-    --line: rgb(20 19 28 / 0.12);
-    --control-line: #6f6c84;
+    --control: rgb(255 255 255 / 0.75);
+    --hover: rgb(124 98 220 / 0.1);
+    --line: rgb(90 70 170 / 0.14);
+    --control-line: #7d73a3;
 
-    --blob-opacity: 0.3;
+    --glass-border: rgb(255 255 255 / 0.85);
+    --glass-edge: rgb(255 255 255 / 1);
+    --glass-sheen: rgb(255 255 255 / 0.6);
+    --glass-shadow: rgb(110 80 200 / 0.22);
+    --glass-glow: rgb(255 255 255 / 0.5);
+    --glass-rim-high: rgb(255 255 255 / 1);
+    --glass-rim-low: rgb(186 156 255 / 0.75);
+    --glass-gloss: rgb(255 255 255 / 0.55);
+    --glass-gloss-strong: rgb(186 156 255 / 0.45);
+
+    --blob-pink: #ffa6d8;
+    --blob-cyan: #a3dcff;
+    --blob-violet: #c2acff;
+    --blob-opacity: 0.75;
   }
 }
 
@@ -78,6 +110,8 @@
   --color-accent: var(--accent);
   --color-accent-from: var(--accent-from);
   --color-accent-to: var(--accent-to);
+  --color-brand-from: var(--brand-from);
+  --color-brand-to: var(--brand-to);
   --color-on-accent: var(--on-accent);
   --color-tax: var(--tax);
   --color-info: var(--info);

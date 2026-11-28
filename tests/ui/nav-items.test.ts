@@ -11,11 +11,12 @@ describe("isActivePath", () => {
 });
 
 describe("navItems", () => {
-  it("lists the five panel sections, with cyan only for taxes", () => {
+  it("lists the six panel sections, with cyan only for taxes", () => {
     expect(navItems.map((item) => item.label)).toEqual([
       "Home",
       "Invoices",
       "Clients",
+      "Voice",
       "Taxes",
       "Settings",
     ]);

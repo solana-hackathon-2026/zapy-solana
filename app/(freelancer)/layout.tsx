@@ -1,3 +1,4 @@
+import { ZapyLogo } from "@/components/brand";
 import { PanelNav } from "@/components/layout";
 import { buttonStyles } from "@/components/ui";
 
@@ -13,12 +14,16 @@ export default function FreelancerLayout({ children }: { children: React.ReactNo
       >
         Skip to content
       </a>
+      {/* Phones: the logo sits in a small glass bar at the top (the sidebar shows it from md up). */}
+      <header className="glass sticky top-2 z-10 mx-2 mt-2 rounded-card px-4 py-2 md:hidden">
+        <ZapyLogo />
+      </header>
       <PanelNav />
-      <div className="pb-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+var(--spacing)*4)] md:pb-0 md:pl-[calc(var(--spacing-sidebar)+var(--spacing)*4)]">
+      <div className="pb-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+var(--spacing)*4)] md:pb-0 md:pl-[calc(var(--nav-width)+var(--spacing)*4)] md:transition-[padding] md:duration-300">
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 outline-none md:p-8"
+          className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 outline-none md:p-8"
         >
           {children}
         </main>

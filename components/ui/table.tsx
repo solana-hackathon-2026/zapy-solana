@@ -32,7 +32,7 @@ export function Table<Row>({ caption, columns, rows, rowKey, className, ...props
   const captionId = useId();
   return (
     // Focusable so keyboard users can scroll it sideways.
-    <div role="region" aria-labelledby={captionId} tabIndex={0} className="glass overflow-x-auto rounded-card">
+    <div role="region" aria-labelledby={captionId} tabIndex={0} className="glass relative overflow-x-auto rounded-card">
       <table className={cx("w-full border-collapse text-sm", className)} {...props}>
         <caption id={captionId} className="sr-only">
           {caption}
