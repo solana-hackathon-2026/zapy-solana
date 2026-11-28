@@ -12,7 +12,7 @@ Solana **devnet** only. Hackathon prototype in progress.
 |---|---|
 | Integer money and payment split | Implemented, unit tested |
 | Transaction request, QR page, on-chain verification | Demo invoice only, not yet tested with a wallet |
-| Database schema | Initial migration |
+| Database schema | Applied to the hosted Supabase project, [account isolation checked](supabase/README.md#account-isolation) |
 | Login, clients, invoices, tax folder | Not built |
 | Exchange rate | Simulated fixed rate |
 | Vonage, Firecrawl, ElevenLabs | Not built |
@@ -44,6 +44,9 @@ npm run lint
 npm run typecheck
 npm run build
 ```
+
+`npm run check:rls` checks account isolation against the Supabase project in `.env.local`, see
+[supabase/README.md](supabase/README.md).
 
 ## Notes
 
