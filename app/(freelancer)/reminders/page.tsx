@@ -391,7 +391,7 @@ export default function Page() {
             {preview.mode === "simulated" ? (
               <Badge tone="warning">
                 {preview.simulatedReason === "production"
-                  ? "Simulated: live audio is off online until login exists"
+                  ? "Simulated: live audio is off online for now"
                   : "Simulated: no ElevenLabs key, no audio"}
               </Badge>
             ) : (

@@ -327,8 +327,68 @@ async function checkOwnerLimits(a) {
   }
 }
 
+const loginHash = () => `rls-check-${run}`;
+
+/** Login attempts and their limits belong to the server alone. */
+async function checkLoginAttempts(a) {
+  const attempt = {
+    p_phone_hash: loginHash(),
+    p_ip_hash: loginHash(),
+    p_phone: `+000-${run}`,
+    p_mode: "simulated",
+  };
+
+  for (const [who, client] of [
+    ["no session", anon],
+    ["signed-in user", a.db],
+  ]) {
+    await expectError(`${who}: cannot read login_attempts`, client.from("login_attempts").select());
+    await expectError(
+      `${who}: cannot create a login attempt`,
+      client.rpc("create_login_attempt", attempt),
+    );
+    await expectError(
+      `${who}: cannot claim a code check`,
+      client.rpc("claim_login_check", { p_id: randomUUID(), p_mode: "simulated" }),
+    );
+  }
+
+  const first = await must("first attempt", admin.rpc("create_login_attempt", attempt));
+  check("server can create a login attempt", first.allowed === true);
+  const second = await must("second attempt", admin.rpc("create_login_attempt", attempt));
+  check(
+    "a second code within 60 seconds is refused",
+    second.allowed === false && second.retry_after > 0 && second.retry_after <= 60,
+  );
+
+  await must(
+    "mark attempt as sent",
+    admin
+      .from("login_attempts")
+      .update({ status: "sent", request_id: "rls-check" })
+      .eq("id", first.id),
+  );
+  const states = [];
+  for (let i = 0; i < 4; i += 1) {
+    const claim = await must(
+      "claim check",
+      admin.rpc("claim_login_check", { p_id: first.id, p_mode: "simulated" }),
+    );
+    states.push(claim.state);
+  }
+  check(
+    "a code can be checked three times",
+    isDeepStrictEqual(states, ["ok", "ok", "ok", "exhausted"]),
+    states.join(", "),
+  );
+}
+
 /** Payments are deleted first because they block the removal of their invoice. */
 async function cleanUp() {
+  await must(
+    "clean login_attempts",
+    admin.from("login_attempts").delete().eq("phone_hash", loginHash()),
+  );
   if (userIds.length === 0) return;
   for (const table of ["payments", "invoices"]) {
     await must(`clean ${table}`, admin.from(table).delete().in("freelancer_id", userIds));
@@ -350,6 +410,7 @@ try {
   await checkCrossAccount(a, b);
   check("A's data is unchanged after the attempts", isDeepStrictEqual(await snapshot(a), before));
   await checkOwnerLimits(a);
+  await checkLoginAttempts(a);
 } catch (cause) {
   failed += 1;
   console.error(`Stopped: ${cause.message}`);

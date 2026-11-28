@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { ZapyLogo } from "@/components/brand";
 import { PanelNav, SmsNotice } from "@/components/layout";
 import { buttonStyles } from "@/components/ui";
+import { requireFreelancer } from "@/lib/auth/session";
 import { smsStatus } from "@/lib/vonage";
 
 /** Reads the environment on each request, not once at build time. */
@@ -10,7 +11,9 @@ async function CurrentSmsNotice() {
   return <SmsNotice status={smsStatus()} />;
 }
 
-export default function FreelancerLayout({ children }: { children: React.ReactNode }) {
+export default async function FreelancerLayout({ children }: { children: React.ReactNode }) {
+  await requireFreelancer();
+
   return (
     <>
       <a
