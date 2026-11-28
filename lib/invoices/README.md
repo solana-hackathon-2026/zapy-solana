@@ -15,8 +15,8 @@ The public demo (`/demo/invoices`) shows the sample data of `sample.ts`.
   one message per field. `SAVE_FAILED` means the database call failed.
 - Every call requires a session, uses the user's Supabase client, so row level security
   applies, and filters by owner. New invoices are always `open`.
-- Each invoice has a `paymentPath`, `/pay/<id>`. **That page does not charge it yet**: it
-  arrives with stored payment requests (#9). Until then the panel shows no payment link.
+- Each invoice has a `paymentPath`, `/pay/<id>`, where the client pays it. The detail shows
+  that link and the payment's transaction ([lib/checkout](../checkout/README.md#in-the-panel)).
 - The form's client selector receives only each client's id and name.
 - Invoices cannot be edited or deleted from the app.
 

@@ -16,12 +16,20 @@ The page is public, so these reads and writes use the service role: knowing the 
 what grants access. It shows the invoice number, the freelancer's name, the description and the
 amounts, and nothing about the client. The memo on chain is the invoice id.
 
+## In the panel
+
+The invoice detail (`/invoices/<id>`) shows the payment link to copy, or sends the freelancer
+to Settings while wallets are missing. Opening it on an open or in-review invoice reads the chain
+and records payments the same way (`panel.ts`), so a payment is saved even if the client closed
+the page. It waits 6 seconds at most, then shows what is already recorded. Once money arrived it
+links the transaction. The invoice is read with the session first, which proves who owns it.
+
 ## Limits
 
-- A payment is recorded when someone has the payment page open or opens it later. Nothing
-  watches the chain in the background.
+- A payment is recorded when someone opens the payment page or the invoice in the panel. Nothing
+  watches the chain in the background, so the invoice list shows the last recorded status.
+- Money sent to a cancelled invoice is recorded only from the payment page.
 - Two payers who ask before either transaction is confirmed can both pay. The second payment is
   kept in review.
 - The Zapy program's receipt is per quote; the one-payment-per-invoice rule is the server's.
 - The exchange rate is fixed and simulated (#12).
-- The panel does not show the payment link yet.

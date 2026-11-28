@@ -4,12 +4,35 @@ import { InvoiceDetail } from "@/app/(freelancer)/invoices/invoice-detail";
 import { InvoiceList } from "@/app/(freelancer)/invoices/invoice-list";
 import Loading from "@/app/(freelancer)/invoices/loading";
 import { InvoiceForm } from "@/app/(freelancer)/invoices/new/invoice-form";
+import type { PaymentInfo } from "@/app/(freelancer)/invoices/payment-section";
 import { todayIso } from "@/lib/invoices/format";
 import { getInvoice, listInvoices } from "@/lib/invoices/sample";
 import { checkInvoiceAction } from "./actions";
 import { ErrorPreview } from "./error-preview";
 
-const VIEWS = ["list", "empty", "new", "no-clients", "detail", "loading", "error"] as const;
+const VIEWS = [
+  "list",
+  "empty",
+  "new",
+  "no-clients",
+  "detail",
+  "no-wallets",
+  "paid",
+  "review",
+  "check-failed",
+  "loading",
+  "error",
+] as const;
+
+// What each detail view changes in the invoice's payment. The transaction is made up, so
+// Explorer does not find it.
+const PAYMENTS: Record<string, Partial<PaymentInfo>> = {
+  detail: {},
+  "no-wallets": { status: "open", walletsReady: false },
+  paid: { status: "paid", signature: "sample-signature" },
+  review: { status: "review", signature: "sample-signature" },
+  "check-failed": { status: "open", checkFailed: true },
+};
 
 // Ids shaped like the database's, because the server's check requires it.
 const CLIENTS = [
@@ -28,7 +51,14 @@ export default async function InvoicesPreviewPage({
   if (process.env.NODE_ENV === "production") notFound();
   const { view = "list", id = "sample-4" } = await searchParams;
   const invoices = await listInvoices();
-  const invoice = view === "detail" ? await getInvoice(id) : null;
+  const invoice = view in PAYMENTS ? await getInvoice(id) : null;
+  const payment: PaymentInfo | null = invoice && {
+    status: invoice.status,
+    walletsReady: true,
+    checkFailed: false,
+    url: `http://localhost:3000/pay/${invoice.id}`,
+    ...PAYMENTS[view],
+  };
 
   const form = (clients: typeof CLIENTS) => (
     <InvoiceForm
@@ -60,7 +90,13 @@ export default async function InvoicesPreviewPage({
       )}
       {view === "new" && form(CLIENTS)}
       {view === "no-clients" && form([])}
-      {invoice && <InvoiceDetail invoice={invoice} listHref="/dev/invoices?view=list" />}
+      {invoice && payment && (
+        <InvoiceDetail
+          invoice={{ ...invoice, status: payment.status }}
+          payment={payment}
+          listHref="/dev/invoices?view=list"
+        />
+      )}
       {view === "loading" && <Loading />}
       {view === "error" && <ErrorPreview />}
     </main>

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ButtonLink, buttonStyles } from "@/components/ui";
 import type { CheckoutState } from "@/lib/checkout/types";
+import { explorerTxUrl } from "@/lib/solana/explorer";
 
 export type PaymentViewProps = {
   state: CheckoutState;
@@ -11,9 +12,6 @@ export type PaymentViewProps = {
   /** The ways to pay. Shown only while nothing has been received. */
   children?: ReactNode;
 };
-
-const explorerUrl = (signature: string) =>
-  `https://explorer.solana.com/tx/${signature}?cluster=devnet`;
 
 /** What the payer sees in each state. No data fetching, so it can be previewed and tested. */
 export function PaymentView({ state, amount, retryHref, children }: PaymentViewProps) {
@@ -37,7 +35,7 @@ export function PaymentView({ state, amount, retryHref, children }: PaymentViewP
             {state.signature && (
               <a
                 className={buttonStyles({ variant: "secondary", size: "lg", className: "w-full" })}
-                href={explorerUrl(state.signature)}
+                href={explorerTxUrl(state.signature)}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -54,7 +52,7 @@ export function PaymentView({ state, amount, retryHref, children }: PaymentViewP
             <p className="font-medium">Payment received, needs review</p>
             <p className="text-sm text-fg-muted">Do not pay again.</p>
             {state.signature && (
-              <a className="text-sm underline" href={explorerUrl(state.signature)} target="_blank" rel="noreferrer">
+              <a className="text-sm underline" href={explorerTxUrl(state.signature)} target="_blank" rel="noreferrer">
                 View transaction
               </a>
             )}
