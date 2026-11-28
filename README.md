@@ -6,12 +6,14 @@ freelancer's wallet and their tax wallet.
 
 Solana **devnet** only. Hackathon prototype in progress.
 
+Test deployment: https://zapy-three.vercel.app/pay/demo
+
 ## Status
 
 | Area | State |
 |---|---|
 | Integer money and payment split | Implemented, unit tested |
-| Transaction request, QR page, on-chain verification | Demo invoice only, not yet tested with a wallet |
+| Transaction request, QR page, on-chain verification | Demo invoice only. Paid on devnet with Solflare; [Phantom iOS fails](https://github.com/solana-hackathon-2026/zapy-solana/issues/36) |
 | Database schema | Applied to the hosted Supabase project, [account isolation checked](supabase/README.md#account-isolation) |
 | Login, clients, invoices, tax folder | Not built |
 | Exchange rate | Simulated fixed rate |
@@ -32,10 +34,26 @@ Set `DEMO_PAYOUT_WALLET` and `DEMO_TAX_WALLET`, then open `/pay/demo`.
 
 ### Testing with a phone
 
-1. In Phantom: Settings, Developer Settings, Testnet Mode, and select Solana Devnet.
+1. In Solflare, switch the network to Devnet. Use a wallet created only for testing.
 2. Get devnet SOL at https://faucet.solana.com and test USDC at https://faucet.circle.com
-   for the paying wallet.
-3. Expose the app over HTTPS and set `APP_URL` to that address.
+   for the paying wallet. It must differ from the payout and tax wallets.
+3. Open the test deployment on a computer. To test local changes instead, expose the app over
+   HTTPS and set `APP_URL` to that address.
+4. Scan the QR with the scanner of the wallet, not from its Send screen.
+
+## Deploy
+
+The app runs on Vercel. It is not connected to GitHub, so merging does not deploy: someone with
+access to the Vercel project deploys by hand, from an up to date `dev`.
+
+```sh
+git switch dev && git pull
+npx vercel@latest login
+npx vercel@latest link --project zapy   # first time only
+npx vercel@latest deploy --prod
+```
+
+The production environment needs `APP_URL`, `DEMO_PAYOUT_WALLET` and `DEMO_TAX_WALLET`.
 
 ## Checks
 
