@@ -7,11 +7,21 @@ freelancer's wallet and their tax wallet.
 Hackathon prototype, **tested on Solana devnet only. There are no real payments**: all SOL and USDC
 used are test tokens with no value.
 
+**Live demo: https://zapy-three.vercel.app** (no sign-in needed for the [demo panel](https://zapy-three.vercel.app/demo)).
+
 | Try it | Link |
 |---|---|
 | Landing page | https://zapy-three.vercel.app |
 | Demo payment | https://zapy-three.vercel.app/pay/demo |
 | Demo panel, no sign-in | https://zapy-three.vercel.app/demo |
+
+## Team
+
+| Name | GitHub | Role |
+|---|---|---|
+| Michella Warren | [@Michella-stack](https://github.com/Michella-stack) | Solana program (Rust, Anchor) on devnet, ElevenLabs voice messages, tax folder and quarterly CSV export, UI and landing design |
+| Viviana Andrango | [@alvi103-png](https://github.com/alvi103-png) | Project setup and CI, payment split and on-chain verification, Solana Pay checkout through the program, wallet linking, landing page, public demo panel, Vercel deployment |
+| Damaris Castro | [@damcb1](https://github.com/damcb1) | Phone login with Vonage Verify, Supabase and account isolation, UI component kit, clients, invoices and settings screens, charging stored invoices |
 
 ## Status
 
@@ -32,6 +42,13 @@ used are test tokens with no value.
 | Exchange rate | Simulated fixed rate |
 | Vonage Messages and SIM Swap, Firecrawl | Not built, out of scope for now |
 
+## Built during the hackathon
+
+Everything in this repository was written during the Dev3pack Global Hackathon (27 to 29 November
+2026); the first commit is from 28 November. Nothing was carried over from an earlier project.
+
+The team and who built what are listed under [Team](#team).
+
 ## Solana program
 
 Program ID (devnet): `BZBgXsi8woRijDmjVzYXGNHCWpkeMkLLh8tpwNXXaroA`
@@ -44,8 +61,16 @@ hackathon and deployed from Solana Playground. Owner: Michella ([@Michella-stack
 payout wallet and tax wallet in one signature, then saves a receipt account on chain and emits an
 `InvoicePaid` event.
 
-**Devnet evidence:** a [payment of the demo invoice from the published site](https://explorer.solana.com/tx/5pGi5a8mZzeRx8u2nRwLCqLipFwmCedv89b7hgoZDi6hgzY4uFKzwAuy6U4YzLzqNsjjo7f11rPHHbhPbpJep2g8?cluster=devnet)
-through the program: 0.88 test USDC to the payout wallet, 0.22 to the tax wallet.
+### Proof on devnet
+
+| What | Evidence |
+|---|---|
+| Program deployed | [`BZBgXsi8…XaroA`](https://explorer.solana.com/address/BZBgXsi8woRijDmjVzYXGNHCWpkeMkLLh8tpwNXXaroA?cluster=devnet), built and deployed from Solana Playground by Michella on 28 Nov 2026 |
+| End-to-end payment through the program | [Transaction](https://explorer.solana.com/tx/5pGi5a8mZzeRx8u2nRwLCqLipFwmCedv89b7hgoZDi6hgzY4uFKzwAuy6U4YzLzqNsjjo7f11rPHHbhPbpJep2g8?cluster=devnet) paid by Viviana with Solflare from the published site (https://zapy-three.vercel.app/pay/demo), 28 Nov 2026 around 22:36 Madrid time |
+| What happened in that one signature | 1.10 test USDC split by `pay_invoice`: 0.88 to the payout wallet, 0.22 to the tax wallet, memo `zapy:demo`, receipt account created |
+| App result | The payment page marked the invoice as paid after verifying the balances on chain |
+| Double payment blocked | A second attempt on the same payment link was rejected, because its receipt already exists |
+| Cost | About 0.0016 test SOL in fees and receipt rent |
 
 **Security checks**
 
