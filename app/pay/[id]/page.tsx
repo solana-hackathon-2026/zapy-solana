@@ -1,5 +1,6 @@
 import { generateKeyPairSigner, isAddress } from "@solana/kit";
 import { notFound, redirect } from "next/navigation";
+import Link from "next/link";
 import QRCode from "qrcode";
 import { ZapyLogo, ZapyMark } from "@/components/brand";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -48,10 +49,11 @@ export default async function PayPage({ params, searchParams }: PageProps<"/pay/
   return (
     <div className="flex min-h-full flex-col">
       <header className="glass relative mx-2 mt-2 flex items-center justify-between gap-3 rounded-card px-4 py-3 md:mx-4 md:mt-4 md:px-6">
-        <ZapyLogo tagline="Secure payment" />
+        <HomeLogo />
         <div className="flex items-center gap-2">
-          <Badge tone="warning">
-            Devnet demo{payment.simulatedRate ? " · simulated rate" : ""}
+          <Badge tone="warning" className="whitespace-nowrap">
+            <span className="sm:hidden">Devnet demo</span>
+            <span className="hidden sm:inline">Devnet demo{payment.simulatedRate ? " · simulated rate" : ""}</span>
           </Badge>
           <ThemeToggle />
         </div>
@@ -80,7 +82,11 @@ export default async function PayPage({ params, searchParams }: PageProps<"/pay/
             <span className="text-3xl font-bold tabular-nums">{formatUnits(payment.eurCents, 2)} EUR</span>
           </div>
           <div className="rounded-button border border-line bg-control p-4">
-            <p className="text-sm text-fg-muted">Amount in USDC</p>
+            <p className="text-sm text-fg-muted">
+              Amount in USDC
+              {/* The rate must always be labelled: phones show it here instead of the header. */}
+              {payment.simulatedRate && <span className="sm:hidden"> · simulated rate</span>}
+            </p>
             <p className="text-2xl font-bold text-accent tabular-nums">
               {formatUnits(payment.totalUnits, USDC_DECIMALS)} USDC
             </p>
@@ -126,11 +132,21 @@ export default async function PayPage({ params, searchParams }: PageProps<"/pay/
   );
 }
 
+/** The way back to the landing page, for a visitor who arrived here to pay. */
+function HomeLogo() {
+  return (
+    <Link href="/" aria-label="Zapy home page" className="inline-flex min-h-touch items-center rounded-button">
+      {/* The tagline is left out on phones, where it would wrap. */}
+      <ZapyLogo tagline="Secure payment" className="[&>span:nth-of-type(2)]:hidden sm:[&>span:nth-of-type(2)]:inline" />
+    </Link>
+  );
+}
+
 function DemoSetupNeeded({ problem }: { problem: string }) {
   return (
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-4 p-6">
       <div className="flex items-center justify-between gap-3">
-        <ZapyLogo tagline="Secure payment" />
+        <HomeLogo />
         <ThemeToggle />
       </div>
       <GlassCard as="section" className="flex flex-col gap-3">
