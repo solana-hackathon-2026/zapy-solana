@@ -13,6 +13,7 @@ const FORBIDDEN = [
   /^lib\/invoices\/(data|store)\./,
   /^lib\/vonage\/(index|live|verification)\./,
   /^lib\/elevenlabs\/index\./,
+  /^lib\/fx\/index\./,
   /\/actions\./,
   /^app\/api\//,
 ];

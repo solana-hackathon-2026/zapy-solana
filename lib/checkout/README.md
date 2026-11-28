@@ -32,4 +32,5 @@ links the transaction. The invoice is read with the session first, which proves 
 - Two payers who ask before either transaction is confirmed can both pay. The second payment is
   kept in review.
 - The Zapy program's receipt is per quote; the one-payment-per-invoice rule is the server's.
-- The exchange rate is fixed and simulated (#12).
+- The rate is read when a quote is created (`lib/fx`) and saved with it, with its source. It does
+  not move while the quote lasts.

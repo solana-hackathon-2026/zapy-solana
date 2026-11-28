@@ -1,7 +1,7 @@
 import "server-only";
 import { isAddress, type Address } from "@solana/kit";
 import { eurCentsToUsdcUnits, splitPayment, type Split } from "./money";
-import { getRate } from "./fx";
+import { SIMULATED_RATE } from "./fx/simulated";
 
 export type PaymentRequest = {
   invoiceId: string;
@@ -26,9 +26,13 @@ const DEMO_TAX_PERCENT = 20;
 
 export type DemoAmounts = Split & { eurCents: bigint; rateE8: bigint; simulatedRate: boolean; taxPercent: number };
 
-/** The demo invoice's amounts. The home page and the pay page both read them here, so they always match. */
+/**
+ * The demo invoice's amounts. The home page and the pay page both read them here, so they always
+ * match. The rate is always the simulated one: nothing is stored for the demo, so a moving rate
+ * would change the amount between building a payment and checking it.
+ */
 export async function demoInvoiceAmounts(): Promise<DemoAmounts> {
-  const rate = await getRate();
+  const rate = SIMULATED_RATE;
   return {
     eurCents: DEMO_EUR_CENTS,
     rateE8: rate.rateE8,

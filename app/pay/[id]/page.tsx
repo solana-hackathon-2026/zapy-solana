@@ -6,7 +6,8 @@ import { checkoutStore } from "@/lib/checkout/data";
 import { logCheckoutError } from "@/lib/checkout/log";
 import { getQuote, isCurrent, readyWallets } from "@/lib/checkout/quote";
 import { invoiceState, recordPayments } from "@/lib/checkout/sync";
-import type { CheckoutState } from "@/lib/checkout/types";
+import type { CheckoutState, Quote } from "@/lib/checkout/types";
+import { isSimulatedSource } from "@/lib/fx/simulated";
 import { isId } from "@/lib/invoices/input";
 import { DEMO_INVOICE_ID, demoSetupProblem, getPaymentRequest } from "@/lib/payments";
 import { findPayments } from "@/lib/solana/find";
@@ -41,16 +42,20 @@ async function invoicePayment(id: string, reference: string | null) {
 
   const screen = {
     badge: "Devnet",
-    simulatedRate: true,
     title: `Invoice ${invoice.number}`,
     from: invoice.freelancer.displayName,
     description: invoice.description,
     eurCents: invoice.amountEurCents,
   };
+  // The label follows the quote whose amounts are shown: its rate was saved with it.
+  const shownAmounts = (quote?: Quote) => ({
+    amounts: quote,
+    simulatedRate: quote !== undefined && isSimulatedSource(quote.rateSource),
+  });
   const message = (shown: CheckoutState) => {
     const paid = quotes.find((quote) => quote.id === quoteId);
     return (
-      <PayScreen {...screen} amounts={paid}>
+      <PayScreen {...screen} {...shownAmounts(paid)}>
         <PaymentView state={shown} amount={paid ? usdc(paid.totalUnits) : ""} retryHref={`/pay/${id}`} />
       </PayScreen>
     );
@@ -60,7 +65,7 @@ async function invoicePayment(id: string, reference: string | null) {
   const wallets = readyWallets(invoice);
   if (!wallets) {
     return (
-      <PayScreen {...screen}>
+      <PayScreen {...screen} {...shownAmounts()}>
         <h2 className="text-2xl font-bold">This invoice cannot be paid yet</h2>
         <p className="text-fg-muted">The freelancer has not finished setting up payments. Try again later.</p>
       </PayScreen>
@@ -76,7 +81,7 @@ async function invoicePayment(id: string, reference: string | null) {
   if (!isCurrent(quote, invoice, wallets, new Date())) return message({ status: "expired" });
 
   return (
-    <PayScreen {...screen} amounts={quote}>
+    <PayScreen {...screen} {...shownAmounts(quote)}>
       {/* The key starts the status over when the page moves to another quote. */}
       <PaymentStatus
         key={quote.reference}
