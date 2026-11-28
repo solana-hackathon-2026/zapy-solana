@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Amount, ButtonLink, EmptyState, StatusPill, Table } from "@/components/ui";
+import { PageHeader } from "@/components/layout";
+import { Amount, Button, ButtonLink, EmptyState, StatusPill, Table } from "@/components/ui";
 import { formatDate } from "@/lib/invoices/format";
 import type { Invoice } from "@/lib/invoices/types";
 import { toDisplayStatus } from "@/lib/ui/invoice-status";
@@ -8,23 +9,29 @@ export function InvoiceList({
   invoices,
   today,
   base = "",
+  newHref = "/invoices/new",
+  detailHref = (id) => `${base}/invoices/${id}`,
 }: {
   invoices: Invoice[];
   today: string;
   /** "/demo" in the public demo. */
   base?: "" | "/demo";
+  newHref?: string;
+  detailHref?: (id: string) => string;
 }) {
+  const newInvoice =
+    base === "/demo" ? <Button disabled>New invoice</Button> : <ButtonLink href={newHref}>New invoice</ButtonLink>;
+
   if (invoices.length === 0) {
     return (
-      <EmptyState
-        title="No invoices yet"
-        description="Create your first invoice and send its payment link to your client."
-        action={<ButtonLink href="/invoices/new">New invoice</ButtonLink>}
-      />
+      <>
+        <PageHeader title="Invoices" />
+        <EmptyState title="No invoices yet" description="Create your first invoice in EUR." action={newInvoice} />
+      </>
     );
   }
 
-  return (
+  const table = (
     <Table
       caption="Invoices, newest first"
       rows={invoices}
@@ -34,7 +41,7 @@ export function InvoiceList({
           key: "number",
           header: "Invoice",
           render: (invoice) => (
-            <Link href={`${base}/invoices/${invoice.id}`} className="inline-flex min-h-touch flex-col justify-center">
+            <Link href={detailHref(invoice.id)} className="inline-flex min-h-touch flex-col justify-center">
               <span className="font-semibold underline">{invoice.number}</span>
               <span className="text-fg-muted">{invoice.clientName}</span>
             </Link>
@@ -59,5 +66,12 @@ export function InvoiceList({
         },
       ]}
     />
+  );
+
+  return (
+    <>
+      <PageHeader title="Invoices" actions={newInvoice} />
+      {table}
+    </>
   );
 }
