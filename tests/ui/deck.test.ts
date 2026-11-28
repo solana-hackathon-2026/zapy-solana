@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deckLayout, depthOf, throwDirection, wrap } from "@/lib/ui/deck";
+import { deckLayout, depthOf, isSpreadAt, ROW_GAP, rowLayout, throwDirection, wrap } from "@/lib/ui/deck";
 
 describe("card deck", () => {
   it("moves the front card to the bottom", () => {
@@ -22,6 +22,26 @@ describe("card deck", () => {
     expect(cardWidth + peek * 3).toBeLessThanOrEqual(available + 0.001);
     expect(cardWidth).toBeLessThanOrEqual(437);
     expect(peek).toBeLessThanOrEqual(24);
+  });
+
+  it("spreads only around the middle of the screen", () => {
+    expect([0, 0.2, 0.5, 0.8, 1].map(isSpreadAt)).toEqual([false, false, true, false, false]);
+  });
+
+  it.each([720, 1104])("lays three cards side by side inside %i px, centred on the stack", (available) => {
+    const layout = deckLayout(available, 3);
+    const row = rowLayout(available, layout, 3)!;
+    const shown = layout.cardWidth * row.scale;
+    // Visible left edges: scaling keeps the right edge, so add back the lost width.
+    const lefts = row.x.map((x) => x + layout.cardWidth - shown);
+    const stackWidth = layout.cardWidth + layout.peek * 2;
+    expect(lefts[1] - lefts[0]).toBeCloseTo(shown + ROW_GAP);
+    expect(lefts[2] + shown - lefts[0]).toBeLessThanOrEqual(available + 0.001);
+    expect((lefts[0] + lefts[2] + shown) / 2).toBeCloseTo(stackWidth / 2);
+  });
+
+  it("stays stacked on a phone", () => {
+    expect(rowLayout(351, deckLayout(351, 3), 3)).toBeNull();
   });
 
   it("uses the design size on wide screens", () => {

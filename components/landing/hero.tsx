@@ -2,7 +2,7 @@
 
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react";
 import type { PointerEvent, ReactNode } from "react";
-import { ZapyCoin, ZapyMark } from "@/components/brand";
+import { FloatingChip, ZapyCoin } from "@/components/brand";
 import { cx } from "@/lib/ui/cx";
 import { PillLink } from "./pill-link";
 
@@ -36,17 +36,11 @@ function Floating({ children, className, depth, delay, pointerX, pointerY, still
   );
 }
 
-function Chip({ title, value }: { title: string; value: string }) {
-  return (
-    <span className="flex items-center gap-3 rounded-card bg-bg px-4 py-3 text-left text-fg shadow-[0_16px_32px_-16px_var(--glass-shadow)]">
-      <ZapyMark />
-      <span className="flex flex-col">
-        <span className="text-xs text-fg-muted">{title}</span>
-        <span className="font-semibold tabular-nums">{value}</span>
-      </span>
-    </span>
-  );
-}
+/**
+ * The shared chip, without its own position and animation: <Floating> places and moves it here.
+ * "text-fg" keeps it from taking the text color of the gradient behind it.
+ */
+const CHIP = "relative! animate-none! text-fg";
 
 export function Hero() {
   const reduced = useReducedMotion() ?? false;
@@ -73,10 +67,10 @@ export function Hero() {
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block">
         <Floating className="top-16 left-12" depth={18} delay={0} {...shared}>
-          <Chip title="Your wallet" value="80%" />
+          <FloatingChip className={`${CHIP} [--tilt:-6deg]`} title="Your wallet" detail="80%" />
         </Floating>
         <Floating className="right-12 bottom-20" depth={26} delay={1.5} {...shared}>
-          <Chip title="Tax wallet" value="20%" />
+          <FloatingChip className={`${CHIP} [--tilt:5deg]`} title="Tax wallet" detail="20%" tax />
         </Floating>
         <Floating className="top-20 right-24" depth={36} delay={0.8} {...shared}>
           <ZapyCoin />
@@ -98,8 +92,7 @@ export function Hero() {
       <p className="relative max-w-xl text-xl">
         Zapy is invoicing for freelancers: your client pays in USDC on Solana, with no intermediary in the payment.
       </p>
-      {/* Solid page color: readable on the gradient in light and dark. */}
-      <PillLink href="/pay/demo" size="lg" variant="secondary" className="relative bg-bg! px-8">
+      <PillLink href="/pay/demo" size="lg" variant="solid" className="relative px-8">
         Try the demo payment
       </PillLink>
       <p className="relative text-sm font-semibold">Test money only. Never use real funds.</p>

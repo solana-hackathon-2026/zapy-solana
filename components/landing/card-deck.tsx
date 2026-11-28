@@ -1,10 +1,28 @@
 "use client";
 
-import { animate, motion, useInView, useMotionValue, useReducedMotion } from "motion/react";
+import {
+  animate,
+  motion,
+  useInView,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+} from "motion/react";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ZapyMark } from "@/components/brand";
 import { cx } from "@/lib/ui/cx";
-import { CARD_RATIO, CARD_WIDTH, deckLayout, depthOf, PEEK, throwDirection, wrap } from "@/lib/ui/deck";
+import {
+  CARD_RATIO,
+  CARD_WIDTH,
+  deckLayout,
+  depthOf,
+  isSpreadAt,
+  PEEK,
+  rowLayout,
+  throwDirection,
+  wrap,
+} from "@/lib/ui/deck";
 
 /** Background and text colors, both taken from styles/tokens.css. Readable in light and dark. */
 const TONES = {
@@ -19,8 +37,11 @@ export type DeckCard = {
   /** Two short lines. */
   title: [string, string];
   tone: keyof typeof TONES;
-  /** Image or looping video at the bottom. Without it a placeholder is drawn. */
-  media?: { type: "image"; src: string; alt: string } | { type: "video"; src: string; label: string };
+  /** Illustration, image or looping video at the bottom. Without it a placeholder is drawn. */
+  media?:
+    | { type: "art"; art: ReactNode; label: string }
+    | { type: "image"; src: string; alt: string }
+    | { type: "video"; src: string; label: string };
 };
 
 const SPRING = { type: "spring", stiffness: 300, damping: 30 } as const;
@@ -33,6 +54,9 @@ export function CardDeck({ cards, label }: { cards: DeckCard[]; label: string })
   // The card flying out right now, and to which side.
   const [leaving, setLeaving] = useState<-1 | 1 | null>(null);
   const [layout, setLayout] = useState({ cardWidth: CARD_WIDTH, peek: PEEK });
+  const [available, setAvailable] = useState(0);
+  // True while the deck is around the middle of the screen.
+  const [middle, setMiddle] = useState(false);
   const reduced = useReducedMotion() ?? false;
 
   // Deal the cards the first time the deck is on screen.
@@ -50,14 +74,25 @@ export function CardDeck({ cards, label }: { cards: DeckCard[]; label: string })
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const observer = new ResizeObserver(([entry]) => setLayout(deckLayout(entry.contentRect.width, count)));
+    const observer = new ResizeObserver(([entry]) => {
+      setAvailable(entry.contentRect.width);
+      setLayout(deckLayout(entry.contentRect.width, count));
+    });
     observer.observe(element);
     return () => observer.disconnect();
   }, [count]);
 
+  // Scroll position of the deck: 0 when it enters from below, 1 when it has left at the top.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  useMotionValueEvent(scrollYProgress, "change", (progress) => setMiddle(isSpreadAt(progress)));
+
+  // Side by side in the middle of the screen, stacked before and after. Never on narrow
+  // screens, and not with reduced motion.
+  const row = middle && !reduced ? rowLayout(available, layout, count) : null;
+
   /** Sends the front card away to one side; it comes back at the bottom of the deck. */
   function next(direction: -1 | 1 = -1) {
-    if (leaving !== null) return;
+    if (leaving !== null || row) return;
     if (reduced) setFront((current) => wrap(current + 1, count));
     else setLeaving(direction);
   }
@@ -66,7 +101,7 @@ export function CardDeck({ cards, label }: { cards: DeckCard[]; label: string })
     setLeaving(null);
   }
   function show(index: number) {
-    if (leaving === null) setFront(wrap(index, count));
+    if (leaving === null && !row) setFront(wrap(index, count));
   }
 
   function onKeyDown(event: KeyboardEvent) {
@@ -105,6 +140,8 @@ export function CardDeck({ cards, label }: { cards: DeckCard[]; label: string })
             dealt={dealt}
             reduced={reduced}
             leaving={leaving}
+            // In the row, the front card goes first.
+            slot={row && { x: row.x[depthOf(index, front, count)], scale: row.scale }}
             onThrow={next}
             onLanded={landed}
           />
@@ -112,7 +149,7 @@ export function CardDeck({ cards, label }: { cards: DeckCard[]; label: string })
       </div>
 
       {/* Dots: 44px touch targets around a small mark. */}
-      <div className="flex">
+      <div className={cx("flex transition-opacity", row && "invisible opacity-0")}>
         {cards.map((card, index) => (
           <button
             key={card.id}
@@ -148,17 +185,20 @@ type CardProps = {
   dealt: boolean;
   reduced: boolean;
   leaving: -1 | 1 | null;
+  /** Position and size in the row, or null while stacked. */
+  slot: { x: number; scale: number } | null;
   onThrow: (direction: -1 | 1) => void;
   onLanded: () => void;
 };
 
 function Card(props: CardProps) {
-  const { card, depth, width, peek, centerX, inView, dealt, reduced, leaving } = props;
+  const { card, depth, width, peek, centerX, inView, dealt, reduced, leaving, slot } = props;
   const isFront = depth === 0;
+  const draggable = isFront && leaving === null && !slot;
   const flying = isFront && leaving !== null;
   // x is a motion value because both the drag and the animations move it.
   const x = useMotionValue(centerX);
-  const rest = inView ? depth * peek : centerX;
+  const rest = slot ? slot.x : inView ? depth * peek : centerX;
   const delay = dealt ? 0 : depth * STAGGER;
 
   // Latest callback without restarting the animation below.
@@ -181,11 +221,12 @@ function Card(props: CardProps) {
   return (
     <motion.article
       aria-label={`${props.position}: ${card.title.join(" ")}`}
-      aria-hidden={!isFront}
+      aria-hidden={!isFront && !slot}
       className={cx(
         "absolute top-0 left-0 flex flex-col gap-6 overflow-hidden rounded-3xl p-6 text-left select-none md:p-8",
         "shadow-[0_16px_32px_-20px_var(--glass-shadow)] transition-shadow",
-        isFront ? "cursor-ew-resize hover:shadow-[0_32px_56px_-20px_var(--glass-shadow)]" : "pointer-events-none",
+        draggable && "cursor-ew-resize hover:shadow-[0_32px_56px_-20px_var(--glass-shadow)]",
+        !isFront && !slot && "pointer-events-none",
         TONES[card.tone],
       )}
       // originX 1 keeps the right edge in place while scaling, so each card peeks exactly `peek` px.
@@ -193,13 +234,13 @@ function Card(props: CardProps) {
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{
         opacity: inView ? 1 : 0,
-        scale: reduced ? 1 - depth * 0.05 : inView ? 1 - depth * 0.05 : 0.9,
+        scale: slot ? slot.scale : reduced || inView ? 1 - depth * 0.05 : 0.9,
         rotate: flying ? leaving * 10 : 0,
-        filter: `brightness(${1 - depth * 0.1})`,
+        filter: `brightness(${slot ? 1 : 1 - depth * 0.1})`,
       }}
       transition={reduced ? { duration: 0, opacity: { duration: 0.3 } } : { ...SPRING, delay }}
       whileHover={isFront && !reduced ? { y: -4 } : undefined}
-      drag={isFront && leaving === null ? "x" : false}
+      drag={draggable ? "x" : false}
       dragMomentum={false}
       onDragEnd={(_, info) => {
         const direction = throwDirection(info.offset.x, info.velocity.x);
@@ -222,6 +263,13 @@ function Card(props: CardProps) {
 }
 
 function Media({ media, playing }: { media: DeckCard["media"]; playing: boolean }): ReactNode {
+  if (media?.type === "art") {
+    return (
+      <div role="img" aria-label={media.label} className="flex size-full items-center justify-center bg-current/5 p-3">
+        {media.art}
+      </div>
+    );
+  }
   if (media?.type === "video") {
     return (
       <video
