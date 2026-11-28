@@ -1,6 +1,8 @@
 # Clients
 
-Server side of client management. The screens are built on top of it.
+Server side of client management. The screens in `app/(freelancer)/clients` use it, and
+`/dev/clients` previews them with sample data.
+Editing and deleting have actions but no screens yet.
 
 | Need | Use |
 |---|---|
