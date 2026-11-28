@@ -60,6 +60,15 @@ describe("public demo", () => {
     for (const file of files) expect(readFileSync(file, "utf8"), file).not.toMatch(/\bfetch\(|["']use server["']/);
   });
 
+  it("links to no screen of the real panel", () => {
+    // The shared screens must prefix their links; the sidebar and the quick actions choose by mode.
+    const home = readFileSync("app/(freelancer)/dashboard/home-view.tsx", "utf8");
+    expect(home).toContain('<QuickActions base={base}');
+    for (const file of files.filter((name) => name.startsWith("app/demo/"))) {
+      expect(readFileSync(file, "utf8"), file).not.toMatch(/href="\/(dashboard|invoices|clients|reminders|taxes|settings)/);
+    }
+  });
+
   it("keeps every menu link inside the demo", () => {
     expect(demoNavItems).toHaveLength(navItems.length);
     for (const item of demoNavItems) {

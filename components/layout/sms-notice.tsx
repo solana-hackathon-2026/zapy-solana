@@ -4,36 +4,44 @@ import type { SmsStatus } from "@/lib/vonage/config";
 const notices = {
   simulated: {
     tone: "info",
+    short: "Text messages simulated",
     title: "Text messages are simulated",
     text: "Nothing is sent. Phone verification accepts only the local test code.",
   },
   unavailable: {
     tone: "warning",
+    short: "Text messages simulated",
     title: "Text messages are simulated",
     text: "Nothing is sent and phone verification is turned off.",
   },
   misconfigured: {
     tone: "warning",
+    short: "Text messages not set up",
     title: "Text messages are not set up correctly",
     text: "Nothing is sent and phone verification is turned off.",
   },
 } as const;
 
+const compactTones = { info: "text-info", warning: "text-warning" } as const;
+
 /**
  * Says when Vonage is not live. Renders nothing otherwise.
- * `compact` turns the expected local test mode into one small line; problems stay as alerts.
+ * `compact` is one short line in brackets for the page title bar; the full sentence is in the
+ * tooltip and is read by screen readers.
  */
 export function SmsNotice({ status, compact = false }: { status: SmsStatus; compact?: boolean }) {
   if (status === "live") return null;
-  if (compact && status === "simulated") {
+  const { tone, title, text, short } = notices[status];
+  if (compact) {
     return (
-      <p role="status" className="rounded-control border border-line px-3 py-2 text-xs text-fg-muted">
-        <span className="font-semibold text-info">Test mode.</span> Text messages are simulated:
-        only the local test code works.
-      </p>
+      <span role="status" title={`${title}. ${text}`} className={`text-sm font-medium ${compactTones[tone]}`}>
+        <span aria-hidden="true">({short})</span>
+        <span className="sr-only">
+          {title}. {text}
+        </span>
+      </span>
     );
   }
-  const { tone, title, text } = notices[status];
   return (
     <Alert tone={tone} title={title}>
       {text}

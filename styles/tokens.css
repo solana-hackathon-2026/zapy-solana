@@ -48,6 +48,8 @@
   --glass-rim-low: rgb(255 255 255 / 0.12);
   --glass-gloss: rgb(255 255 255 / 0.03);
   --glass-gloss-strong: rgb(255 255 255 / 0.25);
+  /* The strong top shine on quick-action tiles (text sits below it). */
+  --tile-gloss: rgb(255 255 255 / 0.14);
 
   --blob-pink: #ff5fa2;
   --blob-cyan: #ff8a2a;
@@ -126,6 +128,7 @@
   --color-line: var(--line);
   --color-control-line: var(--control-line);
 
+  --font-display: var(--font-bungee), "Arial Black", sans-serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
 
   /* Type scale: 12 / 14 / 16 / 20 / 24 / 32 px. */

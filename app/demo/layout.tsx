@@ -3,7 +3,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ZapyLogo } from "@/components/brand";
-import { PanelNav, ThemeToggle } from "@/components/layout";
+import { PanelNav, ThemeToggle, UserAvatar } from "@/components/layout";
 import { Alert, ButtonLink, buttonStyles } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Demo panel - Zapy" };
@@ -25,10 +25,13 @@ export default function DemoLayout({ children }: { children: React.ReactNode }) 
         <Link href="/" className="inline-flex min-h-touch items-center rounded-button">
           <ZapyLogo />
         </Link>
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <UserAvatar small />
+        </div>
       </header>
       <PanelNav demo />
-      <div className="pb-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+var(--spacing)*4)] md:pb-0 md:pl-[calc(var(--nav-width)+var(--spacing)*4)] md:transition-[padding] md:duration-300">
+      <div className="pb-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+var(--spacing)*4)] md:pb-0 md:pl-[calc(var(--nav-width)+var(--spacing)*4)]">
         <main
           id="main"
           tabIndex={-1}

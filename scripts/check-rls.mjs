@@ -383,6 +383,43 @@ async function checkLoginAttempts(a) {
   );
 }
 
+/** Wallet challenges and the function that saves a wallet belong to the server alone. */
+async function checkWalletLinking(a, b) {
+  const challenge = {
+    id: randomUUID(),
+    freelancer_id: a.id,
+    purpose: "payout",
+    wallet: `linked-${run}`,
+    message: "rls check",
+    expires_at: new Date(Date.now() + 60_000).toISOString(),
+  };
+  await must("seed wallet challenge", admin.from("wallet_challenges").insert(challenge));
+  const link = (client, owner) =>
+    client.rpc("link_wallet", { p_challenge: challenge.id, p_freelancer: owner });
+
+  for (const [who, client] of [
+    ["no session", anon],
+    ["signed-in owner", a.db],
+  ]) {
+    await expectError(`${who}: cannot read wallet_challenges`, client.from("wallet_challenges").select());
+    await expectError(
+      `${who}: cannot create a wallet challenge`,
+      client.from("wallet_challenges").insert({ ...challenge, id: randomUUID() }),
+    );
+    await expectError(`${who}: cannot link a wallet`, link(client, a.id));
+  }
+
+  const answers = [];
+  for (const owner of [b.id, a.id, a.id]) {
+    answers.push(await must("link wallet", link(admin, owner)));
+  }
+  check(
+    "a challenge works once, for its own account",
+    isDeepStrictEqual(answers, ["expired", "linked", "expired"]),
+    answers.join(", "),
+  );
+}
+
 /** Payments are deleted first because they block the removal of their invoice. */
 async function cleanUp() {
   await must(
@@ -411,6 +448,7 @@ try {
   check("A's data is unchanged after the attempts", isDeepStrictEqual(await snapshot(a), before));
   await checkOwnerLimits(a);
   await checkLoginAttempts(a);
+  await checkWalletLinking(a, b);
 } catch (cause) {
   failed += 1;
   console.error(`Stopped: ${cause.message}`);
