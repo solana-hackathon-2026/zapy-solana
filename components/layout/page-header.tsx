@@ -2,6 +2,7 @@
 
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cx } from "@/lib/ui/cx";
+import { DemoChip } from "./demo-mode";
 import { SmsNotice } from "./sms-notice";
 import { useSmsStatus } from "./sms-status";
 
@@ -35,7 +36,8 @@ export function PageHeader({ title, description, actions, display = false, class
         <span className="mr-auto">
           <SmsNotice status={sms} compact />
         </span>
-        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        <DemoChip />
       </div>
       {description && <p className="px-6 text-fg-muted">{description}</p>}
     </header>

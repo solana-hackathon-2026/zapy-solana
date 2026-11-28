@@ -63,7 +63,7 @@ export function Hero() {
     <section
       aria-labelledby="hero-title"
       onPointerMove={follow}
-      className="relative flex min-h-[36rem] flex-col items-center justify-center gap-6 overflow-hidden rounded-card bg-linear-to-br from-accent-from to-accent-to px-4 py-16 text-center text-on-accent md:min-h-[44rem]"
+      className="relative flex min-h-[36rem] flex-col items-center justify-center gap-6 overflow-hidden glass rounded-card bg-linear-to-br from-accent-from/30 to-accent-to/30 px-4 py-16 text-center text-fg md:min-h-[44rem]"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block">
         <Floating className="top-16 left-12" depth={18} delay={0} {...shared}>
@@ -75,9 +75,6 @@ export function Hero() {
         <Floating className="top-20 right-24" depth={36} delay={0.8} {...shared}>
           <ZapyCoin />
         </Floating>
-        <Floating className="bottom-24 left-28" depth={12} delay={2.4} {...shared}>
-          <ZapyCoin className="size-16" />
-        </Floating>
       </div>
 
       <p className="relative rounded-full border border-current/40 px-4 py-1 text-sm font-semibold">
@@ -87,10 +84,10 @@ export function Hero() {
         id="hero-title"
         className="relative max-w-3xl text-[clamp(2.5rem,7vw,5rem)] leading-[1.05] font-semibold tracking-tight text-balance"
       >
-        Get paid from abroad, with your tax share already set aside
+        Get paid from anywhere. Taxes already sorted. ⚡
       </h1>
       <p className="relative max-w-xl text-xl">
-        Zapy is invoicing for freelancers: your client pays in USDC on Solana, with no intermediary in the payment.
+        Your client pays in USDC on Solana, and your tax share is split off in the same zap.
       </p>
       <PillLink href="/pay/demo" size="lg" variant="solid" className="relative px-8">
         Try the demo payment
