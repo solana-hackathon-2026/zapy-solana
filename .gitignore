@@ -22,7 +22,13 @@
 
 # misc
 .DS_Store
+
+# editors
+/.idea/
+
+# private keys (Vonage downloads private.key)
 *.pem
+*.key
 
 # debug
 npm-debug.log*
