@@ -5,6 +5,7 @@
 import { revalidatePath } from "next/cache";
 import { requireFreelancer } from "@/lib/auth/session";
 import { createSessionClient } from "@/lib/supabase/server";
+import { parseDisplayName } from "@/lib/settings/profile";
 import { getBaseUrl } from "@/lib/url";
 import { walletContext } from "@/lib/wallets/data";
 import { confirmLink, createChallenge, parseTaxPercent, type ChallengeResult, type LinkResult } from "@/lib/wallets/link";
@@ -54,6 +55,26 @@ export async function saveTaxPercentAction(
     return { ok: true };
   } catch (cause) {
     logWalletError("tax share failed", cause);
+    return { ok: false, code: "SAVE_FAILED" };
+  }
+}
+
+/** The name clients see, saved as the signed-in user. */
+export async function saveDisplayNameAction(
+  input: unknown,
+): Promise<{ ok: true } | { ok: false; code: "INVALID_INPUT" } | Failed> {
+  const account = await requireFreelancer();
+  const name = parseDisplayName(input);
+  if (name === null) return { ok: false, code: "INVALID_INPUT" };
+  try {
+    const db = await createSessionClient();
+    const { data, error } = await db.from("freelancers").update({ display_name: name }).eq("id", account).select("id");
+    if (error) throw error;
+    if (!data?.length) return { ok: false, code: "SAVE_FAILED" };
+    revalidatePath("/settings");
+    return { ok: true };
+  } catch (cause) {
+    logWalletError("name failed", cause);
     return { ok: false, code: "SAVE_FAILED" };
   }
 }
