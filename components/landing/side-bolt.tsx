@@ -14,7 +14,7 @@ const NUDGES = [
 
 /**
  * A small Zapy bolt on the left of the landing page, cut out of the background, with thin lines
- * running to the top and bottom of the page. It glides towards the top-bar link you point at or
+ * running to the top and bottom of the hero card. It glides towards the top-bar link you point at or
  * click. Decorative only, and still when reduced motion is on.
  */
 export function SideBolt() {
@@ -51,11 +51,12 @@ export function SideBolt() {
   }, [reduced, x, y]);
 
   return (
-    // Where the hero's bottom-left coin used to be; the lines run the full height of the page.
-    <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-34 z-10 hidden w-16 lg:block">
-      <span className="absolute top-0 left-1/2 h-[39rem] w-px -translate-x-1/2 bg-linear-to-b from-transparent via-[var(--glass-rim-low)] to-[var(--glass-rim-low)]" />
-      <span className="absolute top-[45rem] bottom-0 left-1/2 w-px -translate-x-1/2 bg-linear-to-b from-[var(--glass-rim-low)] via-[var(--glass-rim-low)] to-transparent" />
-      <motion.div className="absolute top-[40rem] left-0" style={{ x, y }}>
+    // Inside the hero card, where its bottom-left coin used to be. The lines run from the card's
+    // top edge to its bottom edge, behind the floating wallet cards (they come later in the hero).
+    <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-28 hidden w-16 lg:block">
+      <span className="absolute top-0 bottom-[calc(6rem+4.5rem)] left-1/2 w-px -translate-x-1/2 bg-linear-to-b from-white/25 to-white/60" />
+      <span className="absolute top-[calc(100%-5.5rem)] bottom-0 left-1/2 w-px -translate-x-1/2 bg-linear-to-b from-white/60 to-white/25" />
+      <motion.div className="absolute bottom-24 left-0" style={{ x, y }}>
         <svg viewBox="0 0 64 64" className="side-bolt-mark size-16 overflow-visible">
           <defs>
             <linearGradient id="side-bolt-gloss" x1="0" y1="0" x2="1" y2="1">
