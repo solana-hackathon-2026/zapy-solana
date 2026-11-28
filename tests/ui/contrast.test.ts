@@ -63,7 +63,12 @@ describe.each(Object.entries(themes))("%s theme contrast", (_, tokens) => {
       return over([r, g, b, blobOpacity], page);
     }),
   ];
-  const surfaces = backdrops.map((backdrop) => over(color("surface"), backdrop));
+  // Each glass surface, plain, with its sheen, and with sheen + gloss (both brightest top-left).
+  const surfaces = backdrops.flatMap((backdrop) => {
+    const glass = over(color("surface"), backdrop);
+    const shiny = over(color("glass-sheen"), glass);
+    return [glass, shiny, over(color("glass-gloss"), shiny)];
+  });
   const everywhere = [...backdrops, ...surfaces];
   const worst = (foreground: Rgb, backgrounds: Rgb[]) =>
     Math.min(...backgrounds.map((background) => contrast(foreground, background)));

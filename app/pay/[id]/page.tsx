@@ -1,15 +1,26 @@
-import { generateKeyPairSigner } from "@solana/kit";
+import { generateKeyPairSigner, isAddress } from "@solana/kit";
 import { notFound, redirect } from "next/navigation";
 import QRCode from "qrcode";
+import { ZapyLogo, ZapyMark } from "@/components/brand";
+import { Badge, buttonStyles, GlassCard } from "@/components/ui";
 import { formatUnits, USDC_DECIMALS } from "@/lib/money";
-import { getPaymentRequest } from "@/lib/payments";
+import { DEMO_INVOICE_ID, demoSetupProblem, getPaymentRequest } from "@/lib/payments";
 import { getBaseUrl } from "@/lib/url";
 import PaymentStatus from "./payment-status";
 
 export default async function PayPage({ params, searchParams }: PageProps<"/pay/[id]">) {
   const { id } = await params;
   const { ref } = await searchParams;
-  if (typeof ref !== "string") {
+  if (id === DEMO_INVOICE_ID) {
+    // The demo never shows a bare 404: a missing setting gets a clear message instead.
+    const problem = demoSetupProblem();
+    if (problem) {
+      console.warn(`Demo pay page: ${problem}`);
+      return <DemoSetupNeeded problem={problem} />;
+    }
+  }
+  if (typeof ref !== "string" || !isAddress(ref)) {
+    // No reference yet, or a broken one in the URL: start a fresh one.
     // Only the address is used; the generated private key is discarded.
     const { address } = await generateKeyPairSigner();
     redirect(`/pay/${encodeURIComponent(id)}?ref=${address}`);
@@ -20,27 +31,87 @@ export default async function PayPage({ params, searchParams }: PageProps<"/pay/
   const api = new URL(`/api/pay/${encodeURIComponent(id)}?ref=${ref}`, await getBaseUrl());
   // Links with query parameters must be URL-encoded (Solana Pay spec).
   const link = `solana:${encodeURIComponent(api.toString())}`;
-  const qr = await QRCode.toDataURL(link, { width: 320, margin: 2 });
+  // "H" error correction keeps the QR code readable with the logo covering its middle.
+  const qr = await QRCode.toDataURL(link, { width: 320, margin: 1, errorCorrectionLevel: "H" });
 
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-col items-center gap-4 p-6 text-center">
-      <p className="rounded bg-amber-100 px-3 py-1 text-sm text-amber-900">
-        Demo on Solana devnet{payment.simulatedRate ? " - simulated exchange rate" : ""}
-      </p>
-      <h1 className="text-2xl font-semibold">{payment.label}</h1>
-      <p className="text-lg">
-        {formatUnits(payment.eurCents, 2)} EUR = {formatUnits(payment.totalUnits, USDC_DECIMALS)} USDC
-      </p>
-      <p className="text-sm">
-        {formatUnits(payment.mainUnits, USDC_DECIMALS)} to the freelancer,{" "}
-        {formatUnits(payment.taxUnits, USDC_DECIMALS)} to the tax wallet
-      </p>
-      {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
-      <img src={qr} alt="Solana Pay QR code" width={320} height={320} />
-      {api.protocol !== "https:" && (
-        <p className="text-sm text-danger">Wallets need a public HTTPS URL to use this QR code.</p>
-      )}
-      <PaymentStatus reference={ref} />
+    <div className="flex min-h-full flex-col">
+      <header className="glass relative mx-2 mt-2 flex items-center justify-between gap-3 rounded-card px-4 py-3 md:mx-4 md:mt-4 md:px-6">
+        <ZapyLogo tagline="Secure payment" />
+        <Badge tone="warning">
+          Devnet demo{payment.simulatedRate ? " · simulated rate" : ""}
+        </Badge>
+      </header>
+
+      <main className="mx-auto grid w-full max-w-5xl flex-1 items-start gap-4 p-4 md:grid-cols-2 md:gap-6 md:p-8">
+        <GlassCard as="section" aria-labelledby="invoice-title" className="flex flex-col gap-6">
+          <div>
+            <p className="text-sm text-fg-muted">Invoice</p>
+            <h1 id="invoice-title" className="text-2xl font-bold">
+              {payment.label}
+            </h1>
+          </div>
+          <dl className="flex flex-col gap-2 border-y border-line py-4 text-sm">
+            <div className="flex justify-between gap-4">
+              <dt className="text-fg-muted">To the freelancer</dt>
+              <dd className="tabular-nums">{formatUnits(payment.mainUnits, USDC_DECIMALS)} USDC</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-tax">To the tax wallet</dt>
+              <dd className="tabular-nums text-tax">{formatUnits(payment.taxUnits, USDC_DECIMALS)} USDC</dd>
+            </div>
+          </dl>
+          <div className="flex items-end justify-between gap-4">
+            <span className="text-fg-muted">Total</span>
+            <span className="text-3xl font-bold tabular-nums">{formatUnits(payment.eurCents, 2)} EUR</span>
+          </div>
+          <div className="rounded-button border border-line bg-control p-4">
+            <p className="text-sm text-fg-muted">You pay</p>
+            <p className="text-2xl font-bold text-accent tabular-nums">
+              {formatUnits(payment.totalUnits, USDC_DECIMALS)} USDC
+            </p>
+          </div>
+        </GlassCard>
+
+        <GlassCard as="section" aria-labelledby="pay-title" className="flex flex-col items-center gap-4 text-center">
+          <h2 id="pay-title" className="text-2xl font-bold">
+            Pay in seconds
+          </h2>
+          <div className="relative rounded-card bg-white p-3 shadow-xl">
+            {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
+            <img src={qr} alt="Solana Pay QR code" width={240} height={240} className="rounded-lg" />
+            <ZapyMark className="absolute top-1/2 left-1/2 size-12 -translate-x-1/2 -translate-y-1/2 ring-4 ring-white" />
+          </div>
+          <p className="text-fg-muted">Scan with your phone&apos;s wallet</p>
+          <a href={link} className={buttonStyles({ size: "lg", className: "w-full" })}>
+            Open in wallet app
+          </a>
+          {api.protocol !== "https:" && (
+            <p className="text-sm text-danger">Wallets need a public HTTPS URL to use this QR code.</p>
+          )}
+          <PaymentStatus reference={ref} />
+          <p className="text-xs text-fg-muted">
+            Settled on Solana. The network fee is usually under $0.01. If this freelancer has never been
+            paid in USDC before, the payment also opens their USDC accounts, a one-off deposit of about
+            0.002 SOL each.
+          </p>
+        </GlassCard>
+      </main>
+    </div>
+  );
+}
+
+function DemoSetupNeeded({ problem }: { problem: string }) {
+  return (
+    <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-4 p-6">
+      <ZapyLogo tagline="Secure payment" />
+      <GlassCard as="section" className="flex flex-col gap-3">
+        <h1 className="text-2xl font-bold">The demo payment is not set up yet</h1>
+        <p className="text-fg-muted">{problem}</p>
+        <p className="text-sm text-fg-muted">
+          Add two different devnet wallet addresses to <code>.env.local</code>, then restart <code>npm run dev</code>.
+        </p>
+      </GlassCard>
     </main>
   );
 }

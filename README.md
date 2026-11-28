@@ -15,11 +15,52 @@ Test deployment: https://zapy-three.vercel.app/pay/demo
 | Integer money and payment split | Implemented, unit tested |
 | Transaction request, QR page, on-chain verification | Demo invoice only. Paid on devnet with Solflare; [Phantom iOS fails](https://github.com/solana-hackathon-2026/zapy-solana/issues/36) |
 | Database schema | Applied to the hosted Supabase project, [account isolation checked](supabase/README.md#account-isolation) |
-| Phone login | [Built](app/api/auth/README.md), tried locally with the simulated code; no real text message yet |
-| Clients, invoices, tax folder | Not built |
+| Phone login | [Built](app/api/auth/README.md), real text message received and used to sign in on a local machine; not deployed |
+| Invoices | Screens with sample data, nothing is saved |
+| Clients, tax folder | Not built |
 | Exchange rate | Simulated fixed rate |
-| Vonage | [Verify codes, live and simulated](lib/vonage/README.md); delivery untested |
-| Firecrawl, ElevenLabs | Not built |
+| ElevenLabs voice messages | Preview page, live or simulated (see below) |
+| Vonage | [Verify codes, live and simulated](lib/vonage/README.md); Messages not built |
+| Firecrawl | Not built |
+
+## Voice messages (ElevenLabs)
+
+Owner: Michella ([@Michella-stack](https://github.com/Michella-stack)). Issue #15.
+
+**Why.** Freelancers hate chasing payments, and international clients often ignore text emails
+in a foreign language. Zapy turns a reminder into a short, friendly voice message in the
+client's own language, so it gets heard and paid faster. The same feature also covers corrected
+invoices and payment claims: the freelancer picks what happened once, Zapy translates it, and
+ElevenLabs speaks it.
+
+**Message types**
+
+| Type | Reasons |
+|---|---|
+| Payment reminder | Due soon, overdue |
+| Corrected invoice | Wrong amount, wrong client details, wrong description |
+| Payment claim | Not received, paid less than the invoice, paid twice (refund) |
+
+**How it works.** The text is built on the server from the invoice details and the chosen reason
+(`lib/elevenlabs/reminder.ts`), in English, Spanish, French, German, Italian or Portuguese. The
+freelancer sees the client's version next to the same message in their own language. ElevenLabs
+(`eleven_multilingual_v2`) turns it into audio with the chosen voice, tone and speed. Nothing is
+sent until the freelancer has listened and confirmed. Sending itself is simulated until Vonage
+Messages is built.
+
+Try it at `/reminders` (new message) and `/reminders/inbox` (sent and received messages, demo
+data for now). Set `ELEVENLABS_API_KEY` in `.env.local` for live audio; without it the page runs
+in a clearly labelled simulated mode (text only).
+
+**Live audio only runs locally.** The preview route requires a session. The client name, your
+name and the invoice number are short free text that gets spoken, anyone with an allowed phone
+number can sign in, and nothing limits how much one account spends. So a production build
+(Vercel, or `npm run build` followed by `npm start`) always runs in simulated mode, even with a
+key (`simulatedReason` in `lib/elevenlabs/index.ts`). Use `npm run dev` to hear real audio.
+
+**Limits.** Reasons are picked from a list rather than typed, so every sentence is written in
+advance in each language and the translations are always correct. Free-text notes would need a
+translation service and are a possible next step.
 
 ## Run locally
 

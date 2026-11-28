@@ -1,6 +1,6 @@
 import "server-only";
 import { isAddress, type Address } from "@solana/kit";
-import { eurCentsToUsdcUnits, splitPayment } from "./money";
+import { eurCentsToUsdcUnits, splitPayment, type Split } from "./money";
 import { getRate } from "./fx";
 
 export type PaymentRequest = {
@@ -18,6 +18,36 @@ export type PaymentRequest = {
 };
 
 export const DEMO_INVOICE_ID = "demo";
+export const DEMO_LABEL = "Zapy demo invoice";
+const DEMO_EUR_CENTS = 100n;
+const DEMO_TAX_PERCENT = 20;
+
+export type DemoAmounts = Split & { eurCents: bigint; rateE8: bigint; simulatedRate: boolean };
+
+/** The demo invoice's amounts. The home page and the pay page both read them here, so they always match. */
+export async function demoInvoiceAmounts(): Promise<DemoAmounts> {
+  const rate = await getRate();
+  return {
+    eurCents: DEMO_EUR_CENTS,
+    rateE8: rate.rateE8,
+    simulatedRate: rate.simulated,
+    ...splitPayment(eurCentsToUsdcUnits(DEMO_EUR_CENTS, rate.rateE8), DEMO_TAX_PERCENT),
+  };
+}
+
+/**
+ * Why the demo invoice cannot load, in plain words, or null when it can.
+ * The pay page shows this instead of a bare 404, so a missing setting is easy to fix.
+ */
+export function demoSetupProblem(): string | null {
+  const payoutWallet = process.env.DEMO_PAYOUT_WALLET ?? "";
+  const taxWallet = process.env.DEMO_TAX_WALLET ?? "";
+  if (!payoutWallet || !taxWallet) return "DEMO_PAYOUT_WALLET and DEMO_TAX_WALLET are not both set in .env.local.";
+  if (!isAddress(payoutWallet)) return "DEMO_PAYOUT_WALLET in .env.local is not a valid Solana address.";
+  if (!isAddress(taxWallet)) return "DEMO_TAX_WALLET in .env.local is not a valid Solana address.";
+  if (payoutWallet === taxWallet) return "DEMO_PAYOUT_WALLET and DEMO_TAX_WALLET must be two different addresses.";
+  return null;
+}
 
 /**
  * Risk-test invoice configured only through server environment variables.
@@ -34,18 +64,5 @@ export async function getPaymentRequest(
   if (invoiceId !== DEMO_INVOICE_ID || !reference || !isAddress(reference)) return null;
   if (!isAddress(payoutWallet) || !isAddress(taxWallet) || payoutWallet === taxWallet) return null;
 
-  const eurCents = 100n;
-  const rate = await getRate();
-  const split = splitPayment(eurCentsToUsdcUnits(eurCents, rate.rateE8), 20);
-  return {
-    invoiceId,
-    label: "Zapy demo invoice",
-    eurCents,
-    rateE8: rate.rateE8,
-    simulatedRate: rate.simulated,
-    reference,
-    payoutWallet,
-    taxWallet,
-    ...split,
-  };
+  return { invoiceId, label: DEMO_LABEL, reference, payoutWallet, taxWallet, ...(await demoInvoiceAmounts()) };
 }

@@ -10,9 +10,9 @@
   --text: #f5f5f0;
   --text-secondary: #c4c4d0;
 
-  --accent: #ff3ea5;
-  --accent-from: #ff74c0;
-  --accent-to: #ff2e9a;
+  --accent: #ff9a3c;
+  --accent-from: #ffb35c;
+  --accent-to: #ff7ab8;
   --on-accent: #07070c;
 
   /* Reserved for everything in the tax folder. */
@@ -31,25 +31,44 @@
   --line: rgb(255 255 255 / 0.12);
   --control-line: #83839a;
 
-  --blob-pink: #ff3ea5;
-  --blob-cyan: #3ee0ff;
-  --blob-violet: #8b5cf6;
+  /* The logo blends warm orange into pink in every theme. */
+  --brand-from: #ffb347;
+  --brand-to: #ff5fa2;
+
+  /* Glass details: a light top edge, a soft sheen and a deep shadow make cards look like frosted glass. */
+  --glass-border: rgb(255 255 255 / 0.12);
+  --glass-edge: rgb(255 255 255 / 0.22);
+  --glass-sheen: rgb(255 255 255 / 0.05);
+  --glass-shadow: rgb(0 0 0 / 0.55);
+  --glass-glow: rgb(255 255 255 / 0.04);
+  --glass-rim-high: rgb(255 255 255 / 0.45);
+  --glass-rim-low: rgb(255 255 255 / 0.12);
+  --glass-gloss: rgb(255 255 255 / 0.03);
+  --glass-gloss-strong: rgb(255 255 255 / 0.25);
+
+  --blob-pink: #ff5fa2;
+  --blob-cyan: #ff8a2a;
+  --blob-violet: #2fbfaa;
   /* Above 0.3, text and focus rings drawn straight on the cyan blob fail contrast. */
   --blob-opacity: 0.3;
 }
 
 @media (prefers-color-scheme: light) {
+  /*
+   * Light theme: white with soft pink, light turquoise and peach hues behind frosted, glossy cards.
+   * Buttons blend light turquoise into soft pink; the logo blends orange into pink.
+   */
   :root {
     color-scheme: light;
 
-    --bg: #f4f2f8;
-    --text: #14131c;
-    --text-secondary: #45435a;
+    --bg: #f7f8f8;
+    --text: #18222b;
+    --text-secondary: #45505a;
 
-    --accent: #b00860;
-    --accent-from: #ff74c0;
-    --accent-to: #ff2e9a;
-    --on-accent: #07070c;
+    --accent: #a84a00;
+    --accent-from: #9ee7de;
+    --accent-to: #ffb8d4;
+    --on-accent: #18222b;
 
     --tax: #005a70;
 
@@ -59,14 +78,27 @@
     --danger: #a3211a;
     --on-danger: #ffffff;
 
-    --surface: rgb(255 255 255 / 0.72);
+    --surface: rgb(255 255 255 / 0.42);
     --surface-solid: rgb(255 255 255 / 0.97);
-    --control: rgb(255 255 255 / 0.8);
-    --hover: rgb(20 19 28 / 0.06);
-    --line: rgb(20 19 28 / 0.12);
-    --control-line: #6f6c84;
+    --control: rgb(255 255 255 / 0.75);
+    --hover: rgb(255 95 162 / 0.09);
+    --line: rgb(30 60 70 / 0.14);
+    --control-line: #6c7c84;
 
-    --blob-opacity: 0.3;
+    --glass-border: rgb(255 255 255 / 0.85);
+    --glass-edge: rgb(255 255 255 / 1);
+    --glass-sheen: rgb(255 255 255 / 0.6);
+    --glass-shadow: rgb(150 90 40 / 0.2);
+    --glass-glow: rgb(255 255 255 / 0.5);
+    --glass-rim-high: rgb(255 255 255 / 1);
+    --glass-rim-low: rgb(110 210 200 / 0.75);
+    --glass-gloss: rgb(255 255 255 / 0.55);
+    --glass-gloss-strong: rgb(255 150 190 / 0.45);
+
+    --blob-pink: #ffbfdc;
+    --blob-cyan: #a6ece4;
+    --blob-violet: #ffd2a6;
+    --blob-opacity: 0.75;
   }
 }
 
@@ -78,6 +110,8 @@
   --color-accent: var(--accent);
   --color-accent-from: var(--accent-from);
   --color-accent-to: var(--accent-to);
+  --color-brand-from: var(--brand-from);
+  --color-brand-to: var(--brand-to);
   --color-on-accent: var(--on-accent);
   --color-tax: var(--tax);
   --color-info: var(--info);
