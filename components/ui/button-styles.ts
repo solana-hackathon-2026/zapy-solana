@@ -1,6 +1,6 @@
 import { cx } from "@/lib/ui/cx";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonVariant = "primary" | "solid" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "md" | "lg";
 
 export type ButtonStyleProps = {
@@ -19,6 +19,8 @@ const variants: Record<ButtonVariant, string> = {
   primary:
     "bg-linear-to-b from-accent-from to-accent-to text-on-accent " +
     "shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_8px_20px_-8px_var(--glass-shadow)]",
+  // One flat, strong color: dark on the light theme, light on the dark one.
+  solid: "bg-fg text-bg",
   secondary: "border border-control-line bg-control text-fg enabled:hover:bg-hover",
   ghost: "text-fg hover:bg-hover",
   danger: "bg-danger text-on-danger",

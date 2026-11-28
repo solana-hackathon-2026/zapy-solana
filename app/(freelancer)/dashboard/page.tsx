@@ -1,5 +1,5 @@
 import QRCode from "qrcode";
-import { ZapyCoin, ZapyMark } from "@/components/brand";
+import { FloatingChip, ZapyCoin, ZapyMark } from "@/components/brand";
 import { PageHeader } from "@/components/layout";
 import { Badge, ButtonLink, GlassCard } from "@/components/ui";
 import { demoInvoiceAmounts, DEMO_LABEL } from "@/lib/payments";
@@ -135,34 +135,5 @@ export default async function Page() {
         </div>
       </div>
     </>
-  );
-}
-
-/** A tilted, floating glass chip like the ones in wallet marketing art. Decorative. */
-function FloatingChip({
-  title,
-  detail,
-  tax = false,
-  className,
-}: {
-  title: string;
-  detail: string;
-  tax?: boolean;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cx(
-        "glass absolute flex items-center gap-3 rounded-control px-4 py-3",
-        "rotate-(--tilt) animate-[float_7s_ease-in-out_infinite]",
-        className,
-      )}
-    >
-      <ZapyMark className={cx("size-9", tax && "from-[#7fe3ff] to-[#3ec7ff]")} />
-      <span className="flex flex-col leading-tight">
-        <span className="text-sm text-fg-muted">{title}</span>
-        <span className={cx("text-lg font-bold tabular-nums", tax && "text-tax")}>{detail}</span>
-      </span>
-    </div>
   );
 }

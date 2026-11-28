@@ -15,6 +15,13 @@ describe("SmsNotice", () => {
     expect(render(status)).toContain("Text messages are simulated");
   });
 
+  it("keeps the test mode visible when compact", () => {
+    const html = renderToStaticMarkup(
+      createElement(SmsNotice, { status: "simulated", compact: true }),
+    );
+    expect(html).toContain("Text messages are simulated");
+  });
+
   it("warns when the setup is wrong", () => {
     expect(render("misconfigured")).toContain("not set up correctly");
   });
