@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ZapyLogo } from "@/components/brand";
 import { SmsNotice } from "@/components/layout/sms-notice";
@@ -18,7 +19,9 @@ export default async function LoginPage() {
     // Phones: logo, a short hero, the form. Wide screens: form on the left, hero on the right.
     <div className="grid flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_1fr] gap-4 p-4 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-8">
       <header className="flex items-center justify-between lg:px-4">
-        <ZapyLogo />
+        <Link href="/" aria-label="Zapy home page" className="inline-flex min-h-touch items-center rounded-button">
+          <ZapyLogo />
+        </Link>
         {/* Phones. On wide screens the button sits on the hero, in the top right corner. */}
         <div className="lg:hidden">
           <ThemeToggle />
