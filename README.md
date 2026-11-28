@@ -15,7 +15,8 @@ Solana **devnet** only. Hackathon prototype in progress.
 | Database schema | Applied to the hosted Supabase project, [account isolation checked](supabase/README.md#account-isolation) |
 | Login, clients, invoices, tax folder | Not built |
 | Exchange rate | Simulated fixed rate |
-| Vonage, Firecrawl, ElevenLabs | Not built |
+| Vonage | [Credentials and simulated mode](lib/vonage/README.md), no live calls yet |
+| Firecrawl, ElevenLabs | Not built |
 
 ## Run locally
 
@@ -47,6 +48,9 @@ npm run build
 
 `npm run check:rls` checks account isolation against the Supabase project in `.env.local`, see
 [supabase/README.md](supabase/README.md).
+
+`npm run check:vonage` checks the Vonage credentials in `.env.local` without sending a message, see
+[lib/vonage/README.md](lib/vonage/README.md).
 
 ## Notes
 
