@@ -1,0 +1,57 @@
+import type { ReactNode } from "react";
+import { buttonStyles } from "@/components/ui";
+import type { PaymentSummary } from "@/lib/solana/verify";
+
+export type PaymentViewProps = {
+  state: PaymentSummary;
+  /** The amount to pay, ready to read, with its currency. */
+  amount: string;
+  /** The ways to pay. Shown only while nothing has been received. */
+  children: ReactNode;
+};
+
+const explorerUrl = (signature: string) =>
+  `https://explorer.solana.com/tx/${signature}?cluster=devnet`;
+
+/** What the payer sees in each state. No data fetching, so it can be previewed and tested. */
+export function PaymentView({ state, amount, children }: PaymentViewProps) {
+  return (
+    <>
+      {state.status === "pending" && children}
+      <div role="status" className="flex w-full flex-col items-center gap-3">
+        {state.status === "pending" && <p className="font-medium">Waiting for payment...</p>}
+        {state.status === "paid" && (
+          <div data-paid className="flex w-full flex-col items-center gap-3 py-6">
+            <span className="flex size-20 items-center justify-center rounded-full bg-success/12 text-success">
+              <svg viewBox="0 0 24 24" className="size-10" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            </span>
+            <h2 className="text-2xl font-bold">Payment complete</h2>
+            <p className="text-3xl font-bold text-success tabular-nums">{amount}</p>
+            <p className="text-fg-muted">
+              The freelancer and the tax wallet received their shares. You can close this page.
+            </p>
+            <a
+              className={buttonStyles({ variant: "secondary", size: "lg", className: "w-full" })}
+              href={explorerUrl(state.signature)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              View transaction
+            </a>
+          </div>
+        )}
+        {state.status === "review" && (
+          <>
+            <p className="font-medium">Payment received, needs review</p>
+            <p className="text-sm text-fg-muted">Do not pay again.</p>
+            <a className="text-sm underline" href={explorerUrl(state.signature)} target="_blank" rel="noreferrer">
+              View transaction
+            </a>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
