@@ -7,14 +7,14 @@ Phone verification and messages. `index.ts` is the single entry point and runs o
 | Part | State |
 |---|---|
 | Credentials, token signing, mode detection | Implemented, unit tested |
-| Phone verification | Live and simulated, unit tested with a stubbed network. No real message sent |
+| Phone verification | Live and simulated, unit tested with a stubbed network. One real code received |
 | Messages, SIM Swap | Not built |
 
 ## Verify
 
 Live mode uses [Verify v2](https://developer.vonage.com/en/api/verify.v2): one SMS step, a 6 digit
-code, 300 seconds, brand `Zapy`. No sender ID is set, so Vonage uses the brand. `live.ts` never
-passes response bodies on, because they can repeat the phone number.
+code, 300 seconds, brand `Zapy`. No sender ID is set. `live.ts` never passes response bodies
+on, because they can repeat the phone number.
 
 ## Modes
 
@@ -57,16 +57,16 @@ Checked on 2026-11-28:
 - Balance: checked, the account has credit. The amount is in the dashboard.
 - Test numbers: none configured.
 - `npm run check:vonage`: credentials accepted.
-- No real message has been sent, so delivery is untested.
+- One real code, requested from a local machine, arrived at a `+34` number and signed in. The
+  sender shown was a Spanish phone number, not a name, and the text named Zapy.
 
-To confirm before the first real SMS:
+Still to confirm:
 
-- A [trial account sends only to registered test numbers](https://api.support.vonage.com/hc/en-us/articles/204014853-How-do-I-add-test-numbers-during-my-Vonage-API-trial).
-  The dashboard showed no trial notice and no test number section, but only a real message
-  will show whether delivery is restricted.
-- Spain requires
-  [sender names to be registered with the CNMC](https://api.support.vonage.com/hc/en-us/articles/26815427978396-Spain-Sender-ID-Alias-Registration-for-SMS-and-RCS)
-  from 2026-09-15. The effect on Verify messages to `+34` numbers is not confirmed.
+- Delivery to other numbers. A
+  [trial account sends only to registered test numbers](https://api.support.vonage.com/hc/en-us/articles/204014853-How-do-I-add-test-numbers-during-my-Vonage-API-trial);
+  the dashboard showed no trial notice, but only one number has been tried.
+- Whether a sender name could be used. Spain requires
+  [sender names to be registered with the CNMC](https://api.support.vonage.com/hc/en-us/articles/26815427978396-Spain-Sender-ID-Alias-Registration-for-SMS-and-RCS).
 - The price of a verification to Spain.
 
 Messages sent in live mode spend the balance. With both credentials in `.env.local`, requesting a

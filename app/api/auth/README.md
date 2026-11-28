@@ -9,7 +9,8 @@ Phone login with Vonage Verify and Supabase sessions. Wallet linking is not buil
 | Login, send limits, panel protection | Implemented, unit tested |
 | Database part (limits and account isolation) | Checked on 2026-11-28 with `npm run check:rls`, 58 passed |
 | Sign-in against Supabase | Tried on 2026-11-28 with the simulated code, on a local machine |
-| Delivery of a real text message | Not tested yet |
+| Delivery of a real text message | Received on 2026-11-28 by one `+34` number, from a local machine |
+| Deployed site | Not tested |
 
 ## Routes
 
@@ -68,7 +69,9 @@ Known trade-offs of a prototype:
 `proxy.ts` sends visitors without a session from the panel to `/login`, and the panel layout
 checks again. Pages and routes that read freelancer data must also call `requireFreelancer()`
 from `lib/auth/session.ts`: a layout does not run again on every navigation. A new folder in
-`app/(freelancer)` must be added to the matcher in `proxy.ts`, which a test checks.
+`app/(freelancer)` must be added to the matcher in `proxy.ts`, which a test checks. API routes
+are not covered by the proxy: they check the session themselves and answer 401, as
+`/api/reminders/preview` does.
 
 ## What is stored and logged
 
