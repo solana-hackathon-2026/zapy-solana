@@ -1,7 +1,7 @@
 import type { ClientOption, Invoice } from "./types";
 
-// Sample data for the invoice screens. TODO (#8): replace these functions with database reads.
-// Nothing outside this file knows the data is made up, apart from the notices in the screens.
+// Sample data for the public demo and the development previews. The panel reads the database
+// through data.ts.
 
 const CLIENTS: ClientOption[] = [
   { id: "example-studio", name: "Example Studio" },

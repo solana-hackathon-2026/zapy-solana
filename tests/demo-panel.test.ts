@@ -10,6 +10,7 @@ const FORBIDDEN = [
   /^lib\/auth\//,
   /^lib\/supabase\//,
   /^lib\/clients\/(data|store)\./,
+  /^lib\/invoices\/(data|store)\./,
   /^lib\/vonage\/(index|live|verification)\./,
   /^lib\/elevenlabs\/index\./,
   /\/actions\./,

@@ -60,7 +60,7 @@ describe("InvoiceList", () => {
 
   it("lists each invoice with its status and a link to its detail", async () => {
     const html = render(await listInvoices());
-    for (const text of ["Sent", "Overdue", "Review", "Paid", '/invoices/sample-1"', "€1,234.50"]) {
+    for (const text of ["Open", "Overdue", "Review", "Paid", '/invoices/sample-1"', "€1,234.50"]) {
       expect(html).toContain(text);
     }
   });
