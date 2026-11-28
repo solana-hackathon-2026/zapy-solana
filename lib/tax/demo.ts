@@ -16,10 +16,10 @@ const PAYMENTS = [
 
 export type TaxPayment = TaxRow & { invoice: string; taxUnits: bigint; mainUnits: bigint };
 
-export function demoTaxPayments(): TaxPayment[] {
+export function demoTaxPayments(taxPercent = DEMO_TAX_PERCENT): TaxPayment[] {
   return PAYMENTS.map((payment, index) => {
     const usdcUnits = eurCentsToUsdcUnits(payment.eurCents, DEMO_RATE_E8);
-    const { taxUnits, mainUnits } = splitPayment(usdcUnits, DEMO_TAX_PERCENT);
+    const { taxUnits, mainUnits } = splitPayment(usdcUnits, taxPercent);
     return {
       ...payment,
       rateE8: DEMO_RATE_E8,

@@ -18,10 +18,11 @@ Test deployment: https://zapy-three.vercel.app/pay/demo
 | Database schema | Applied to the hosted Supabase project, [account isolation checked](supabase/README.md#account-isolation) |
 | Phone login | [Built](app/api/auth/README.md), real text message received and used to sign in on a local machine; not deployed |
 | Invoices | Screens with sample data, nothing is saved |
-| Clients, tax folder | Not built |
+| Clients | Screens and server actions for the client list |
+| Tax folder | Built with sample data: [Spain, US and France scenarios](#tax-folder-scenarios), CSV export for the accountant |
 | Exchange rate | Simulated fixed rate |
-| ElevenLabs voice messages | Preview page, live or simulated (see below) |
-| Vonage | [Verify codes, live and simulated](lib/vonage/README.md); Messages not built |
+| ElevenLabs voice messages | Reminders, corrected invoices and payment claims in 6 languages, preview before sending, browser voice fallback ([details](#voice-messages-elevenlabs)) |
+| Vonage | [Phone login codes (Verify), live and simulated](lib/vonage/README.md) |
 | Firecrawl | Not built |
 
 ## Solana program
@@ -63,6 +64,23 @@ payout wallet and tax wallet in one signature, then saves a receipt account on c
 Build locally (optional): `anchor build` with Anchor 0.30.1, or open the file in
 [Solana Playground](https://beta.solpg.io).
 
+## Tax folder scenarios
+
+The tax folder (`/taxes`, also public at `/demo/taxes`) shows how much of each payment goes to the
+tax wallet. Pick a country with `?country=ES`, `US` or `FR`; the data comes from
+`lib/tax/scenarios.ts`. These are simplified examples to show the idea, not tax advice. No database
+or SQL is needed: the rows are sample data until paid invoices are stored.
+
+| Country | Example freelancer | Set aside | What it covers | When it is due |
+|---|---|---|---|---|
+| Spain | Autónomo invoicing services | 20% | IRPF (Modelo 130 at 20% of profit, or 15%/7% withheld by Spanish clients); IVA 21% on Spanish clients (Modelo 303), reverse charge for EU businesses. Cuota de autónomos is separate | 20 Apr, 20 Jul, 20 Oct, 30 Jan |
+| United States | Sole proprietor (Schedule C) | 30% | Self-employment tax 15.3% on 92.35% of net earnings, plus federal and state income tax, paid as quarterly estimates (Form 1040-ES) | 15 Apr, 15 Jun, 15 Sep, 15 Jan |
+| France | Micro-entrepreneur, services | 25% | URSSAF contributions (about 21% to 26% of turnover), optional versement libératoire (1.7% to 2.2%), no VAT under the franchise threshold | Monthly or quarterly URSSAF declaration |
+
+**Demo example.** A 1,200 EUR invoice at the fixed demo rate is 1,320 USDC. In one signature the
+client pays it all: Spain sends 264 USDC to the tax wallet, the US 396 USDC and France 330 USDC,
+and the rest goes to the freelancer.
+
 ## Voice messages (ElevenLabs)
 
 Owner: Michella ([@Michella-stack](https://github.com/Michella-stack)). Issue #15.
@@ -85,8 +103,19 @@ ElevenLabs speaks it.
 (`lib/elevenlabs/reminder.ts`), in English, Spanish, French, German, Italian or Portuguese. The
 freelancer sees the client's version next to the same message in their own language. ElevenLabs
 (`eleven_multilingual_v2`) turns it into audio with the chosen voice, tone and speed. Nothing is
-sent until the freelancer has listened and confirmed. Sending itself is simulated until Vonage
-Messages is built.
+sent until the freelancer has listened and confirmed. Sending to the client is simulated in the demo.
+
+**Capabilities**
+
+- Three message kinds (reminder, corrected invoice, claim) with eight reasons, picked from a list.
+- Six languages: English, Spanish, French, German, Italian and Portuguese. The client hears their
+  own language; the freelancer reads the same message in theirs.
+- Voice, tone and speed are chosen before generating, and the audio is previewed before sending.
+- A 5-step stepper at `/reminders` that folds finished steps, and a message inbox at
+  `/reminders/inbox` with sent and received demo messages.
+- If ElevenLabs is not available (no key, production build, or an API error), the browser's own
+  voice reads the message (`lib/reminders/browser-voice.ts`), clearly labelled.
+- The audio route needs a signed-in session; production always uses the simulated mode (see below).
 
 Try it at `/reminders` (new message) and `/reminders/inbox` (sent and received messages, demo
 data for now). Set `ELEVENLABS_API_KEY` in `.env.local` for live audio; without it the page runs

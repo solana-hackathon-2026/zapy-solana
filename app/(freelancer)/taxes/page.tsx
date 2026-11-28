@@ -1,12 +1,16 @@
 import { PageHeader } from "@/components/layout";
 import { Badge, GlassCard, Table, type TableColumn } from "@/components/ui";
 import { toCsv } from "@/lib/tax/csv";
-import { DEMO_TAX_PERCENT, demoTaxPayments, taxTotals, type TaxPayment } from "@/lib/tax/demo";
+import Link from "next/link";
+import { demoTaxPayments, taxTotals, type TaxPayment } from "@/lib/tax/demo";
+import { TAX_COUNTRIES, TAX_SCENARIOS, taxScenario } from "@/lib/tax/scenarios";
 import { formatAmount } from "@/lib/ui/format-amount";
 
 // The tax folder: what each payment set aside in the tax wallet. Example data until #8.
-export default function Page() {
-  const payments = demoTaxPayments();
+export default async function Page({ searchParams }: { searchParams: Promise<{ country?: string }> }) {
+  const scenario = taxScenario((await searchParams).country);
+  const DEMO_TAX_PERCENT = scenario.setAsidePercent;
+  const payments = demoTaxPayments(DEMO_TAX_PERCENT);
   const totals = taxTotals(payments);
   const csv = `data:text/csv;charset=utf-8,${encodeURIComponent(toCsv(payments))}`;
 
@@ -88,6 +92,38 @@ export default function Page() {
             </span>
           </div>
         </div>
+      </GlassCard>
+
+      {/* Example scenarios: how much to set aside as a freelancer in each country. */}
+      <GlassCard as="section" aria-labelledby="scenario-title" className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="scenario-title" className="text-xl font-semibold">
+            {scenario.flag} {scenario.name}: {scenario.profile}
+          </h2>
+          <nav aria-label="Example country" className="flex gap-2">
+            {TAX_COUNTRIES.map((code) => (
+              <Link
+                key={code}
+                href={`?country=${code}`}
+                aria-current={code === scenario.country ? "page" : undefined}
+                className={`inline-flex min-h-touch items-center rounded-full border px-3 text-sm font-semibold ${
+                  code === scenario.country ? "border-tax bg-control text-tax" : "border-control-line hover:bg-hover"
+                }`}
+              >
+                {TAX_SCENARIOS[code].flag} {code}
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <ul className="list-disc space-y-1 pl-5 text-sm">
+          {scenario.covers.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <p className="text-sm text-fg-muted">
+          {scenario.deadlines}. Zapy sets aside <strong>{scenario.setAsidePercent}%</strong> of every payment for this
+          example. Simplified, not tax advice: check the rate with your accountant.
+        </p>
       </GlassCard>
 
       <section aria-labelledby="payments-title" className="flex flex-col gap-3">
