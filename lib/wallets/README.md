@@ -1,7 +1,8 @@
 # Wallet linking
 
-Server side of linking the payout and tax wallets, and of the tax share. The screen is not
-built yet.
+Linking the payout and tax wallets, and the tax share. The screen is `/settings`; it uses the
+Phantom or Solflare provider of the browser (`injected.ts`). In development, `/dev/settings`
+tries it with a real wallet and saves nothing.
 
 ## Flow
 
