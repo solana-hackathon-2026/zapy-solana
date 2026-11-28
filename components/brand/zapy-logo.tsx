@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
-import { cx } from "@/lib/ui/cx";
+import { cx, unless } from "@/lib/ui/cx";
 
 /*
  * The Zapy brand, drawn in code so it stays sharp at any size and follows the theme colors.
@@ -13,7 +13,7 @@ export const BOLT_PATH = "M36 8 16 36h13l-3 20 22-30H34z";
 /** Just the bolt. It takes the current text color, Zapy orange by default. */
 export function ZapyBolt({ className }: { className?: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 64 64" className={cx("size-7 shrink-0 text-brand-to", className)}>
+    <svg aria-hidden="true" viewBox="0 0 64 64" className={cx("shrink-0", unless(className, "size-", "size-7"), unless(className, "text-", "text-brand-to"), className)}>
       <path d={BOLT_PATH} fill="currentColor" />
     </svg>
   );
@@ -25,8 +25,10 @@ export function ZapyMark({ className }: { className?: string }) {
     <span
       aria-hidden="true"
       className={cx(
-        "inline-flex size-10 shrink-0 items-center justify-center rounded-[28%]",
-        "bg-linear-to-br from-brand-from to-brand-to text-[#07070c] shadow-lg",
+        "inline-flex shrink-0 items-center justify-center rounded-[28%] bg-linear-to-br text-[#07070c] shadow-lg",
+        unless(className, "size-", "size-10"),
+        unless(className, "from-", "from-brand-from"),
+        unless(className, "to-", "to-brand-to"),
         className,
       )}
     >
@@ -65,7 +67,8 @@ export function ZapyCoin({ className }: { className?: string }) {
     <span
       aria-hidden="true"
       className={cx(
-        "relative inline-flex size-24 shrink-0 items-center justify-center rounded-full",
+        "relative inline-flex shrink-0 items-center justify-center rounded-full",
+        unless(className, "size-", "size-24"),
         // Ridged chrome edge: thin light and dark stripes around the rim.
         "bg-[repeating-conic-gradient(from_0deg,#f4f7f9_0deg_5deg,#9aa6b0_5deg_10deg)]",
         "shadow-[0_16px_36px_-12px_rgb(40_50_60/0.45),inset_0_-5px_8px_rgb(40_50_60/0.35)]",

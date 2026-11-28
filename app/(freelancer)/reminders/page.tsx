@@ -5,6 +5,14 @@ import { PageHeader } from "@/components/layout";
 import { Alert, Badge, Button, GlassCard, Select, TextField } from "@/components/ui";
 import { MESSAGE_KINDS, type MessageKind } from "@/lib/elevenlabs/reminder";
 import { MAX_SPEED, MIN_SPEED, TONES, VOICES } from "@/lib/elevenlabs/voices";
+import {
+  ALL_DONE,
+  CREATE_STEP,
+  detailsProblem,
+  furthestWithoutPreview,
+  LIMITS,
+  nextStep,
+} from "@/lib/reminders/wizard";
 import { cx } from "@/lib/ui/cx";
 
 type Preview = {
@@ -90,20 +98,11 @@ const TIMEOUT_MS = 25_000;
 
 type Form = typeof DEMO;
 
-const STEPS = ["kind", "reason", "details", "voice", "preview"] as const;
-
 const languageLabel = (code: string) => LANGUAGE_OPTIONS.find((o) => o.value === code)?.label ?? code;
 const voiceLabel = (id: string) => VOICE_OPTIONS.find((o) => o.value === id)?.label.split(" (")[0] ?? id;
 const toneLabel = (key: string) => TONE_OPTIONS.find((o) => o.value === key)?.label ?? key;
 const dateLabel = (iso: string) =>
   iso ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(new Date(`${iso}T12:00:00`)) : "";
-
-function detailsProblem(form: Form): string | null {
-  if (!form.clientName.trim() || !form.freelancerName.trim() || !form.invoiceNumber.trim()) return "Fill in every field.";
-  if (!(Number(form.amount) > 0)) return "The amount must be more than 0.";
-  if (!form.dueDate) return "Pick a due date.";
-  return null;
-}
 
 export default function Page() {
   const [form, setForm] = useState<Form>(DEMO);
@@ -117,6 +116,9 @@ export default function Page() {
   const [error, setError] = useState("");
   // The running preview request, so a change to the form can cancel it.
   const requestRef = useRef<AbortController | null>(null);
+  // Nothing is saved before the saved state was read. Otherwise the first save writes the demo
+  // values over it, and React Strict Mode (which runs effects twice) restores those instead.
+  const [restored, setRestored] = useState(false);
 
   useEffect(() => {
     try {
@@ -128,15 +130,17 @@ export default function Page() {
       if (typeof saved?.furthest === "number") setFurthest(saved.furthest);
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch {}
+    setRestored(true);
   }, []);
 
   useEffect(() => {
+    if (!restored) return;
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ form, preview, step, furthest }));
     } catch {
       // Storage full or blocked: the page still works, it just forgets on navigation.
     }
-  }, [form, preview, step, furthest]);
+  }, [restored, form, preview, step, furthest]);
 
   // A change to the form, or leaving the page, cancels a running request.
   useEffect(() => () => requestRef.current?.abort(), [form]);
@@ -145,6 +149,7 @@ export default function Page() {
   function update(patch: Partial<Form>) {
     setForm((current) => ({ ...current, ...patch }));
     setPreview(null);
+    setFurthest(furthestWithoutPreview);
     setApproved(false);
     setSent(false);
     setError("");
@@ -152,21 +157,30 @@ export default function Page() {
   }
   const set = (key: keyof Form) => (e: { target: { value: string } }) => update({ [key]: e.target.value });
 
-  /** Closes this step and opens the next one, or jumps back to where you were before editing. */
-  function next(from: number) {
-    const target = Math.max(from + 1, furthest);
+  /**
+   * Closes this step and opens the next one, or jumps back to where you were before editing.
+   * Pass what changed in this same click, because state set a moment ago is not read back yet.
+   */
+  function next(from: number, changed: { hasReason?: boolean; hasPreview?: boolean } = {}) {
+    const target = nextStep(from, furthest, {
+      hasReason: changed.hasReason ?? !!form.reason,
+      hasPreview: changed.hasPreview ?? !!preview,
+    });
     setStep(target);
-    setFurthest(target);
+    setFurthest((current) => Math.max(current, target));
   }
   const edit = (index: number) => setStep(index);
 
+  // A new message type has other reasons, so nothing is picked for you: the Reason step opens.
   const pickKind = (kind: MessageKind) => {
-    if (kind !== form.kind) update({ kind, reason: MESSAGE_KINDS[kind][MESSAGE_KINDS[kind].length - 1] });
-    next(0);
+    if (kind === form.kind) return next(0);
+    update({ kind, reason: "" });
+    next(0, { hasReason: false, hasPreview: false });
   };
   const pickReason = (reason: string) => {
-    if (reason !== form.reason) update({ reason });
-    next(1);
+    if (reason === form.reason) return next(1);
+    update({ reason });
+    next(1, { hasReason: true, hasPreview: false });
   };
   const reasonOptions = MESSAGE_KINDS[form.kind].map((value) => ({ value, label: REASON_LABELS[value] }));
   const problem = detailsProblem(form);
@@ -204,8 +218,8 @@ export default function Page() {
         return;
       }
       setPreview(data);
-      setFurthest(STEPS.length);
-      setStep(STEPS.length); // every step folds away, the message stays
+      setFurthest(ALL_DONE);
+      setStep(ALL_DONE); // every step folds away, the message stays
     } catch {
       if (controller.signal.reason === "timeout") {
         setError("No answer after 25 seconds. Check your connection and try again.");
@@ -224,7 +238,7 @@ export default function Page() {
 
   const summaries = [
     KINDS[form.kind].label,
-    REASON_LABELS[form.reason],
+    REASON_LABELS[form.reason] ?? "Not picked",
     `${form.clientName} · ${form.invoiceNumber} · €${Number(form.amount || 0).toFixed(2)} · due ${dateLabel(form.dueDate)}`,
     `${languageLabel(form.language)} · ${voiceLabel(form.voiceId)} · ${toneLabel(form.tone)} · ${Number(form.speed).toFixed(2)}×`,
     preview ? "Message ready" : "",
@@ -267,7 +281,7 @@ export default function Page() {
             </div>
           </Step>
 
-          <Step index={1} title="Reason" open={step === 1} done={furthest > 1} summary={summaries[1]} onEdit={edit}>
+          <Step index={1} title="Reason" open={step === 1} done={furthest > 1 && !!form.reason} summary={summaries[1]} onEdit={edit}>
             <div role="radiogroup" aria-label="Reason" className="flex flex-wrap gap-2">
               {reasonOptions.map((option) => (
                 <button
@@ -298,10 +312,15 @@ export default function Page() {
             onEdit={edit}
           >
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <TextField label="Client" value={form.clientName} onChange={set("clientName")} />
-              <TextField label="Your name" value={form.freelancerName} onChange={set("freelancerName")} />
-              <TextField label="Invoice number" value={form.invoiceNumber} onChange={set("invoiceNumber")} />
-              <TextField label="Amount" type="number" step="0.01" suffix="EUR" value={form.amount} onChange={set("amount")} />
+              <TextField label="Client" maxLength={LIMITS.name} value={form.clientName} onChange={set("clientName")} />
+              <TextField label="Your name" maxLength={LIMITS.name} value={form.freelancerName} onChange={set("freelancerName")} />
+              <TextField
+                label="Invoice number"
+                maxLength={LIMITS.invoiceNumber}
+                value={form.invoiceNumber}
+                onChange={set("invoiceNumber")}
+              />
+              <TextField label="Amount" type="number" min="0.01" max="1000000" step="0.01" suffix="EUR" value={form.amount} onChange={set("amount")} />
               <TextField label="Due date" type="date" value={form.dueDate} onChange={set("dueDate")} />
             </div>
             <StepFooter onNext={() => next(2)} disabledReason={problem} />
@@ -339,7 +358,7 @@ export default function Page() {
           <Step
             index={4}
             title="Create the message"
-            open={step === 4}
+            open={step === CREATE_STEP}
             done={furthest > 4 && !!preview}
             summary={summaries[4]}
             onEdit={edit}
@@ -351,10 +370,13 @@ export default function Page() {
               ElevenLabs reads it aloud. Nothing is sent yet.
             </p>
             {error && <Alert tone="error">{error}</Alert>}
-            <div>
-              <Button onClick={generate} loading={loading}>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button onClick={generate} loading={loading} disabled={!form.reason || !!problem}>
                 {loading ? "Generating..." : "Generate preview"}
               </Button>
+              {(!form.reason || problem) && (
+                <p className="text-sm text-danger">{!form.reason ? "Pick a reason first (step 2)." : `${problem} (step 3)`}</p>
+              )}
             </div>
           </Step>
         </ol>

@@ -90,7 +90,11 @@ export default async function PayPage({ params, searchParams }: PageProps<"/pay/
             <p className="text-sm text-danger">Wallets need a public HTTPS URL to use this QR code.</p>
           )}
           <PaymentStatus reference={ref} />
-          <p className="text-xs text-fg-muted">Network fee under $0.01 · Settled on Solana</p>
+          <p className="text-xs text-fg-muted">
+            Settled on Solana. The network fee is usually under $0.01. If this freelancer has never been
+            paid in USDC before, the payment also opens their USDC accounts, a one-off deposit of about
+            0.002 SOL each.
+          </p>
         </GlassCard>
       </main>
     </div>
