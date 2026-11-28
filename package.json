@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "check:rls": "node --env-file=.env.local scripts/check-rls.mjs",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
