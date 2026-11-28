@@ -1,6 +1,7 @@
 # Invoices
 
-Server side of invoicing. The screens still show the sample data of `sample.ts`.
+The panel's screens (list, new and detail) read and create the signed-in freelancer's invoices.
+The public demo (`/demo/invoices`) shows the sample data of `sample.ts`.
 
 | Need | Use |
 |---|---|
@@ -15,10 +16,12 @@ Server side of invoicing. The screens still show the sample data of `sample.ts`.
 - Every call requires a session, uses the user's Supabase client, so row level security
   applies, and filters by owner. New invoices are always `open`.
 - Each invoice has a `paymentPath`, `/pay/<id>`. **That page does not charge it yet**: it
-  arrives with stored payment requests (#9).
+  arrives with stored payment requests (#9). Until then the panel shows no payment link.
+- The form's client selector receives only each client's id and name.
+- Invoices cannot be edited or deleted from the app.
 
-## Connecting the screens
+## Preview
 
-Replace the imports of `sample.ts` with `data.ts`, save from the form with the action, use
-`paymentPath` for the link and remove the sample notices. The public demo must keep using
-`sample.ts`.
+With `npm run dev`, `/dev/invoices` shows every screen and state with sample data, without
+signing in. Nothing is saved; the invoice number `fail` shows the save error. Not available in
+production.

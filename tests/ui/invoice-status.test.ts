@@ -4,9 +4,9 @@ import { invoiceStatusStyles, toDisplayStatus } from "@/lib/ui/invoice-status";
 const today = "2026-11-28";
 
 describe("toDisplayStatus", () => {
-  it("shows an open invoice as sent until its due date has passed", () => {
-    expect(toDisplayStatus("open", null, today)).toBe("sent");
-    expect(toDisplayStatus("open", today, today)).toBe("sent");
+  it("shows an invoice as open until its due date has passed", () => {
+    expect(toDisplayStatus("open", null, today)).toBe("open");
+    expect(toDisplayStatus("open", today, today)).toBe("open");
     expect(toDisplayStatus("open", "2026-11-27", today)).toBe("overdue");
   });
 
@@ -21,7 +21,7 @@ describe("invoiceStatusStyles", () => {
   it("maps each status to a label and a badge tone", () => {
     expect(invoiceStatusStyles).toEqual({
       draft: { label: "Draft", tone: "neutral" },
-      sent: { label: "Sent", tone: "info" },
+      open: { label: "Open", tone: "info" },
       paid: { label: "Paid", tone: "success" },
       overdue: { label: "Overdue", tone: "danger" },
       review: { label: "Review", tone: "warning" },
