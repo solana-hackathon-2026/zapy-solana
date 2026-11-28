@@ -220,3 +220,62 @@
     transition: none !important;
   }
 }
+
+/* The "surge" when the Home hero folds or opens: a bolt of light runs across it (hero.tsx). */
+.hero-surge {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 35%, var(--brand-from) 47%, rgb(255 255 255 / 0.95) 50%, var(--brand-to) 53%, transparent 65%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: hero-surge 650ms ease-out;
+}
+@keyframes hero-surge {
+  0% { opacity: 0; translate: -100% 0; }
+  20% { opacity: 1; }
+  to { opacity: 0; translate: 100% 0; }
+}
+.hero-in {
+  animation: hero-in 350ms 150ms ease-out both;
+}
+@keyframes hero-in {
+  from { opacity: 0; translate: 0 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-surge, .hero-in { animation: none; }
+}
+
+/* Message inbox: the client's bubbles are light lime, yours stay peach and turquoise. */
+.bubble-client {
+  background: rgb(190 242 100 / 0.16);
+  border: 1px solid rgb(190 242 100 / 0.3);
+}
+:root[data-theme="light"] .bubble-client {
+  background: rgb(217 249 157 / 0.65);
+  border-color: rgb(132 204 22 / 0.35);
+}
+
+/* Folding the hero: the card shrinks away and its coin flies up into the HOME pill. */
+.hero-out {
+  animation: hero-out 320ms ease-in both;
+}
+@keyframes hero-out {
+  to { opacity: 0; scale: 0.96 0.6; translate: 0 -12px; }
+}
+.coin-fly-in {
+  animation: coin-fly-in 600ms cubic-bezier(0.2, 0.9, 0.2, 1.2) both;
+}
+@keyframes coin-fly-in {
+  from { opacity: 0; translate: -40% 140px; scale: 2.4; rotate: -200deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-out, .coin-fly-in { animation: none; }
+}
+
+/* Landing: the small side bolt glows softly in the logo colours (components/landing/side-bolt.tsx). */
+.side-bolt-mark {
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--brand-from) 60%, transparent))
+    drop-shadow(0 0 20px color-mix(in srgb, var(--brand-to) 30%, transparent));
+}

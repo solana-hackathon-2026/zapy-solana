@@ -3,8 +3,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ZapyLogo } from "@/components/brand";
-import { PanelNav, ThemeToggle, UserAvatar } from "@/components/layout";
-import { Alert, ButtonLink, buttonStyles } from "@/components/ui";
+import { DemoModeProvider, PanelNav, ThemeToggle, UserAvatar } from "@/components/layout";
+import { buttonStyles } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Demo panel - Zapy" };
 
@@ -41,13 +41,8 @@ export default function DemoLayout({ children }: { children: React.ReactNode }) 
           <div className="-mb-4 hidden justify-end md:flex">
             <ThemeToggle />
           </div>
-          <Alert tone="warning" title="Demo panel">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p>Sample data. Nothing is saved or sent. Sign in to use your own panel.</p>
-              <ButtonLink href="/login">Log in</ButtonLink>
-            </div>
-          </Alert>
-          {children}
+          {/* The title bar of each page shows a small "Demo · sample data" box with Log in. */}
+          <DemoModeProvider>{children}</DemoModeProvider>
         </main>
       </div>
     </>

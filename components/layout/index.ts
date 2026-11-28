@@ -7,3 +7,4 @@ export { ThemeToggle, type ThemeToggleProps } from "./theme-toggle";
 export { UserAvatar } from "./user-avatar";
 export { SmsStatusProvider, useSmsStatus } from "./sms-status";
 export { ThemeLogo } from "./theme-logo";
+export { DemoChip, DemoModeProvider } from "./demo-mode";
