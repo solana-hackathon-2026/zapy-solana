@@ -37,6 +37,18 @@ describe("findPayments", () => {
     expect(rpc.getTransaction).not.toHaveBeenCalled();
   });
 
+  it("still reads an issued reference that someone sent SOL to", async () => {
+    rpc.getAccountInfo.mockReturnValue(answer({ value: { lamports: 1n } }));
+    expect(await findPayments(expected, { issuedReference: true })).toHaveLength(1);
+  });
+
+  it("dates each payment with its block time", async () => {
+    rpc.getTransaction.mockReturnValue(
+      answer({ blockTime: 1_700_000_000n, meta: null, transaction: { message: { accountKeys: [] } } }),
+    );
+    expect((await findPayments(expected))[0].paidAt).toEqual(new Date(1_700_000_000_000));
+  });
+
   it("asks nothing else while there are no transactions", async () => {
     rpc.getSignaturesForAddress.mockReturnValue(answer([]));
     expect(await findPayments(expected)).toEqual([]);
