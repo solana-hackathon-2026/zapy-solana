@@ -1,8 +1,11 @@
+import { PageHeader } from "@/components/layout";
+import { EmptyState } from "@/components/ui";
+
 export default function Page() {
   return (
-    <main className="p-6">
-      <h1 className="text-2xl font-semibold">Settings</h1>
-      <p>Not built yet.</p>
-    </main>
+    <>
+      <PageHeader title="Settings" />
+      <EmptyState title="Not built yet" description="Your wallets and tax share will appear here." />
+    </>
   );
 }
