@@ -135,7 +135,7 @@ export async function HomeView({ base = "" }: { base?: "" | "/demo" }) {
             <p className="italic">“{latest.reply.text}”</p>
             <p className="text-sm text-fg-muted">In your language: {latest.reply.translation}</p>
             <div>
-              <ButtonLink href={demoPanel ? "/demo/reminders" : "/reminders/inbox"} variant="secondary">
+              <ButtonLink href={`${base}/reminders/inbox`} variant="secondary">
                 Open message inbox
               </ButtonLink>
             </div>

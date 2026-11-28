@@ -37,6 +37,14 @@ describe("voice preview route", () => {
     expect(generate).toHaveBeenCalledWith(expect.any(String), expect.any(Object), { signedIn: false });
   });
 
+  it("never gives live audio to the demo, even with a session", async () => {
+    session.mockResolvedValue("user-1");
+    generate.mockResolvedValue({ mode: "simulated", audioBase64: null, simulatedReason: "demo" });
+    expect((await post({ ...valid, demo: true })).status).toBe(200);
+    expect(session).not.toHaveBeenCalled();
+    expect(generate).toHaveBeenCalledWith(expect.any(String), expect.any(Object), { signedIn: false });
+  });
+
   it("goes on to check the input for a signed-in freelancer", async () => {
     session.mockResolvedValue("user-1");
     expect((await post()).status).toBe(400);

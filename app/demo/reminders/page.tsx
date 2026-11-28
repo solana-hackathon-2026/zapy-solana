@@ -1,14 +1,2 @@
-import { Inbox } from "@/app/(freelancer)/reminders/inbox/inbox";
-import { PageHeader } from "@/components/layout";
-
-export default function Page() {
-  return (
-    <>
-      <PageHeader
-        title="Message inbox"
-        description="Sample voice messages and replies. Sign in to create a new message."
-      />
-      <Inbox canWrite={false} />
-    </>
-  );
-}
+// The same steps as the panel. Under /demo it reads with the browser voice and sends nothing.
+export { default } from "@/app/(freelancer)/reminders/page";

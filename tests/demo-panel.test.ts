@@ -56,8 +56,20 @@ describe("public demo", () => {
     expect(files.filter((file) => FORBIDDEN.some((pattern) => pattern.test(file)))).toEqual([]);
   });
 
-  it("calls no server and uses no Server Action", () => {
-    for (const file of files) expect(readFileSync(file, "utf8"), file).not.toMatch(/\bfetch\(|["']use server["']/);
+  it("calls only the voice text preview, marked as demo, and uses no Server Action", () => {
+    const calls: string[] = [];
+    for (const file of files) {
+      const code = readFileSync(file, "utf8");
+      expect(code, file).not.toMatch(/["']use server["']/);
+      for (const [, target] of code.matchAll(/\bfetch\(\s*([^,)]+)/g)) calls.push(`${file} ${target}`);
+    }
+    const wizard = "app/(freelancer)/reminders/page.tsx";
+    expect(calls).toEqual([`${wizard} "/api/reminders/preview"`]);
+    const code = readFileSync(wizard, "utf8");
+    // The demo marks its request, offers no audio, and shows the login notice instead of sending.
+    expect(code).toMatch(/startsWith\("\/demo"\)[\s\S]*\bdemo,\n/);
+    expect(code).toContain("{!demo && !preview.audioBase64 && canUseBrowserVoice()");
+    expect(code).toMatch(/\{demo \? \([\s\S]*Log in to use the voice[\s\S]*Send to client/);
   });
 
   it("links to no screen of the real panel", () => {
@@ -74,7 +86,10 @@ describe("public demo", () => {
     for (const item of demoNavItems) {
       expect(item.href).toMatch(/^\/demo\//);
       expect(existsSync(`app${item.href}/page.tsx`), item.href).toBe(true);
-      expect(item.children).toBeUndefined();
+      for (const child of item.children ?? []) {
+        expect(child.href).toMatch(/^\/demo\//);
+        expect(existsSync(`app${child.href}/page.tsx`), child.href).toBe(true);
+      }
     }
   });
 });

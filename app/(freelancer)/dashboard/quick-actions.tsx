@@ -29,17 +29,19 @@ export function QuickActions({ unheardReplies, base = "" }: { unheardReplies: nu
     },
     { href: "/pay/demo", label: "See as client", detail: "Open the pay page", icon: ICONS.eye },
   ];
-  // The public demo creates nothing, so it offers only places to look at.
-  const demo: Action[] = [
-    { href: "/demo/invoices", label: "Invoices", detail: "Sample invoices", icon: ICONS.eye, primary: true },
-    { href: "/demo/reminders", label: "Message inbox", detail: "Sample messages", icon: ICONS.inbox, badge },
-    { href: "/pay/demo", label: "See as client", detail: "Open the pay page", icon: ICONS.eye },
-  ];
+  // The public demo saves nothing: invoices can only be looked at, and links stay under /demo.
+  const demo = panel.map((action) =>
+    action.href === "/invoices"
+      ? { ...action, href: "/demo/invoices", label: "Invoices", detail: "Sample invoices", icon: ICONS.eye }
+      : action.href === "/pay/demo"
+        ? action
+        : { ...action, href: `/demo${action.href}` },
+  );
   const actions = base === "/demo" ? demo : panel;
 
   return (
     <nav aria-label="Quick actions">
-      <ul className={cx("grid gap-2 sm:gap-4", actions.length === 3 ? "grid-cols-3" : "grid-cols-4")}>
+      <ul className="grid grid-cols-4 gap-2 sm:gap-4">
         {actions.map((action) => (
           <li key={action.href}>
             <Link

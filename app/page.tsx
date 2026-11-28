@@ -41,7 +41,7 @@ const FEATURES: Feature[] = [
   {
     id: "taxes",
     title: ["Tax set", "aside"],
-    text: "The same transaction sends your part to one wallet and the tax share to another: 20% in the demo. The tax folder is not built yet.",
+    text: "The same transaction sends your part to one wallet and the tax share to another: 20% in the demo. The tax folder shows what was set aside, with example data for now.",
     link: { href: "/pay/demo", label: "the split in the demo payment" },
     cards: [
       {

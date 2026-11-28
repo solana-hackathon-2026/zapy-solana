@@ -1,16 +1,2 @@
-import { PageHeader } from "@/components/layout";
-import { ButtonLink, EmptyState } from "@/components/ui";
-
-export default function Page() {
-  return (
-    <>
-      <PageHeader title="Taxes" />
-      <EmptyState
-        tone="tax"
-        title="Not built yet"
-        description="The tax folder will gather what was set aside. It will need you to sign in."
-        action={<ButtonLink href="/login">Log in</ButtonLink>}
-      />
-    </>
-  );
-}
+// The same screen as the panel. It only shows example data.
+export { default } from "@/app/(freelancer)/taxes/page";

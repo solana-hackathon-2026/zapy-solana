@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PageHeader } from "@/components/layout";
-import { Alert, Badge, Button, GlassCard, Select, TextField } from "@/components/ui";
+import { Alert, Badge, Button, ButtonLink, GlassCard, Select, TextField } from "@/components/ui";
 import { MESSAGE_KINDS, type MessageKind } from "@/lib/elevenlabs/reminder";
 import { MAX_SPEED, MIN_SPEED, TONES, VOICES } from "@/lib/elevenlabs/voices";
 import {
@@ -13,6 +13,7 @@ import {
   LIMITS,
   nextStep,
 } from "@/lib/reminders/wizard";
+import { usePathname } from "next/navigation";
 import { canUseBrowserVoice, speakWithBrowser, stopBrowserVoice } from "@/lib/reminders/browser-voice";
 import { cx } from "@/lib/ui/cx";
 
@@ -106,6 +107,9 @@ const dateLabel = (iso: string) =>
   iso ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(new Date(`${iso}T12:00:00`)) : "";
 
 export default function Page() {
+  // The public demo shows this same page under /demo: the text only, no audio, and nothing is sent.
+  const demo = usePathname().startsWith("/demo");
+  const storageKey = demo ? `${STORAGE_KEY}:demo` : STORAGE_KEY;
   const [form, setForm] = useState<Form>(DEMO);
   const [preview, setPreview] = useState<Preview | null>(null);
   // The open step, and the furthest step reached. Steps before it are done and fold into one line.
@@ -126,7 +130,7 @@ export default function Page() {
 
   useEffect(() => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "null");
+      const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "null");
       /* eslint-disable react-hooks/set-state-in-effect -- restore once after the first render */
       if (saved?.form) setForm({ ...DEMO, ...saved.form });
       if (saved?.preview) setPreview(saved.preview);
@@ -135,16 +139,16 @@ export default function Page() {
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch {}
     setRestored(true);
-  }, []);
+  }, [storageKey]);
 
   useEffect(() => {
     if (!restored) return;
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ form, preview, step, furthest }));
+      sessionStorage.setItem(storageKey, JSON.stringify({ form, preview, step, furthest }));
     } catch {
       // Storage full or blocked: the page still works, it just forgets on navigation.
     }
-  }, [restored, form, preview, step, furthest]);
+  }, [storageKey, restored, form, preview, step, furthest]);
 
   // A change to the form, or leaving the page, cancels a running request.
   useEffect(() => () => requestRef.current?.abort(), [form]);
@@ -209,6 +213,7 @@ export default function Page() {
           ...form,
           amountEurCents: Math.round(Number(form.amount) * 100),
           speed: Number(form.speed),
+          demo,
         }),
         signal: controller.signal,
       });
@@ -400,7 +405,9 @@ export default function Page() {
             <h2 id="final-title" className="text-xl font-semibold">
               Your message to {form.clientName}
             </h2>
-            {preview.mode === "simulated" ? (
+            {demo ? (
+              <Badge tone="warning">Demo: text only</Badge>
+            ) : preview.mode === "simulated" ? (
               <Badge tone="warning">
                 {preview.simulatedReason === "production"
                   ? "Browser voice: live ElevenLabs audio is off online for now"
@@ -432,7 +439,7 @@ export default function Page() {
           {preview.audioBase64 && (
             <audio controls src={`data:audio/mpeg;base64,${preview.audioBase64}`} className="w-full" />
           )}
-          {!preview.audioBase64 && canUseBrowserVoice() && (
+          {!demo && !preview.audioBase64 && canUseBrowserVoice() && (
             <div>
               <Button
                 variant="secondary"
@@ -450,19 +457,30 @@ export default function Page() {
               </Button>
             </div>
           )}
-          <label className="flex min-h-touch items-center gap-3">
-            <input type="checkbox" className="size-5" checked={approved} onChange={(e) => setApproved(e.target.checked)} />
-            I listened to it and it is correct
-          </label>
-          <div>
-            <Button disabled={!approved || sent} onClick={() => setSent(true)}>
-              Send to client
-            </Button>
-          </div>
-          {sent && (
-            <Alert tone="success" title="Marked as sent">
-              Real sending is simulated until Vonage Messages is built.
+          {demo ? (
+            <Alert tone="info" title="Log in to use the voice">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p>The demo shows the written message. It plays no audio and sends nothing.</p>
+                <ButtonLink href="/login">Log in</ButtonLink>
+              </div>
             </Alert>
+          ) : (
+            <>
+              <label className="flex min-h-touch items-center gap-3">
+                <input type="checkbox" className="size-5" checked={approved} onChange={(e) => setApproved(e.target.checked)} />
+                I listened to it and it is correct
+              </label>
+              <div>
+                <Button disabled={!approved || sent} onClick={() => setSent(true)}>
+                  Send to client
+                </Button>
+              </div>
+              {sent && (
+                <Alert tone="success" title="Marked as sent">
+                  Real sending is simulated until Vonage Messages is built.
+                </Alert>
+              )}
+            </>
           )}
         </GlassCard>
       )}
