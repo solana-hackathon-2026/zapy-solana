@@ -1,3 +1,4 @@
+import { getAddMemoInstruction } from "@solana-program/memo";
 import {
   findAssociatedTokenPda,
   getCreateAssociatedTokenIdempotentInstruction,
@@ -22,6 +23,8 @@ import { USDC_DECIMALS } from "../money";
 import { USDC_MINT } from "./constants";
 
 export type PaymentTransactionInput = {
+  /** Written on chain as a public memo: never put personal data in it. */
+  invoiceId: string;
   /** Wallet that pays: fee payer and token authority. */
   payer: Address;
   payoutWallet: Address;
@@ -60,7 +63,7 @@ export async function buildPaymentTransaction(input: PaymentTransactionInput): P
     { owner: taxWallet, amount: taxUnits },
   ].filter((transfer) => transfer.amount > 0n);
 
-  const instructions: Instruction[] = [];
+  const instructions: Instruction[] = [getAddMemoInstruction({ memo: `zapy:${input.invoiceId}` })];
   for (const [index, { owner, amount }] of transfers.entries()) {
     const destination = await usdcAccountOf(owner);
     instructions.push(
