@@ -1,7 +1,9 @@
 import { isAddress } from "@solana/kit";
 import { getPaymentRequest } from "@/lib/payments";
 import { buildPaymentTransaction } from "@/lib/solana/build";
+import { findPayments } from "@/lib/solana/find";
 import { getDevnetRpc } from "@/lib/solana/rpc";
+import { summarizePayments } from "@/lib/solana/verify";
 import { getBaseUrl } from "@/lib/url";
 
 // Solana Pay transaction request. Wallets call this cross-origin.
@@ -44,6 +46,19 @@ export async function POST(request: Request, context: Context) {
   }
   if (account === payment.payoutWallet || account === payment.taxWallet) {
     return error("PAYER_IS_RECIPIENT", "Pay from a different wallet", 400);
+  }
+
+  // One payment per reference: an old QR or an open tab must not charge twice. Two payers who
+  // ask before either transaction is confirmed can still both pass.
+  try {
+    const { status } = summarizePayments(await findPayments(payment));
+    if (status === "paid") return error("ALREADY_PAID", "This invoice has already been paid", 409);
+    if (status === "review") {
+      return error("PAYMENT_IN_REVIEW", "A payment was already received and needs review", 409);
+    }
+  } catch (cause) {
+    console.error("Could not check earlier payments", cause);
+    return error("CHECK_UNAVAILABLE", "Could not check earlier payments. Try again", 502);
   }
 
   try {
