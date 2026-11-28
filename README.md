@@ -34,7 +34,7 @@ used are test tokens with no value.
 | Database | Supabase, [account isolation checked](supabase/README.md#account-isolation) |
 | Panel home | Signed in: invoice totals by status and recorded payments from the database. The public demo shows a demo invoice |
 | Phone login (Vonage Verify) | [Live](app/api/auth/README.md): a real text message with a code signs in |
-| Settings: wallets and tax share | Screen and server built; linking from a wallet app not verified here |
+| Settings: wallets and tax share | Screen and server built; payout and tax wallets linked with Phantom by signing a message, then used to receive a devnet payment |
 | Clients | List and new client, saved in the database. No screens to edit or delete yet |
 | Invoices | [List, new and detail](lib/invoices/README.md) save to the database; the detail shows the payment link or the transaction. The public demo uses sample data |
 | Payments for real invoices | [Quote, charge and record at `/pay/<id>`](lib/checkout/README.md). [A stored invoice has been paid on devnet](#a-stored-invoice-end-to-end) from the published site |
