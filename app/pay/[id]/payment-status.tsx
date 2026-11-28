@@ -1,22 +1,12 @@
 "use client";
 
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { PaymentSummary } from "@/lib/solana/verify";
+import { PaymentView, type PaymentViewProps } from "./payment-view";
 
-const labels = {
-  pending: "Waiting for payment...",
-  paid: "Paid",
-  review: "Payment received, needs review",
-};
+type Props = Omit<PaymentViewProps, "state"> & { reference: string; initial: PaymentSummary };
 
-type Props = {
-  reference: string;
-  initial: PaymentSummary;
-  /** The ways to pay. Shown only while nothing has been received. */
-  children: ReactNode;
-};
-
-export default function PaymentStatus({ reference, initial, children }: Props) {
+export default function PaymentStatus({ reference, initial, ...view }: Props) {
   const [state, setState] = useState<PaymentSummary>(initial);
 
   useEffect(() => {
@@ -39,25 +29,5 @@ export default function PaymentStatus({ reference, initial, children }: Props) {
     };
   }, [reference, state.status]);
 
-  return (
-    <>
-      {state.status === "pending" && children}
-      <div role="status" className="font-medium">
-        <p>{labels[state.status]}</p>
-        {state.status !== "pending" && (
-          <>
-            <p className="text-sm text-fg-muted">Do not pay again.</p>
-            <a
-              className="text-sm underline"
-              href={`https://explorer.solana.com/tx/${state.signature}?cluster=devnet`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              View transaction
-            </a>
-          </>
-        )}
-      </div>
-    </>
-  );
+  return <PaymentView state={state} {...view} />;
 }

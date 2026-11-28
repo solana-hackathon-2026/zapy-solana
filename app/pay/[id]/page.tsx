@@ -58,14 +58,14 @@ export default async function PayPage({ params, searchParams }: PageProps<"/pay/
       </header>
 
       <main className="mx-auto grid w-full max-w-5xl flex-1 items-start gap-4 p-4 md:grid-cols-2 md:gap-6 md:p-8">
-        <GlassCard as="section" aria-labelledby="invoice-title" className="flex flex-col gap-6">
+        <GlassCard as="section" aria-labelledby="invoice-title" className="flex flex-col gap-3 md:gap-6">
           <div>
             <p className="text-sm text-fg-muted">Invoice</p>
             <h1 id="invoice-title" className="text-2xl font-bold">
               {payment.label}
             </h1>
           </div>
-          <dl className="flex flex-col gap-2 border-y border-line py-4 text-sm">
+          <dl className="flex flex-col gap-2 border-y border-line py-3 text-sm md:py-4">
             <div className="flex justify-between gap-4">
               <dt className="text-fg-muted">To the freelancer</dt>
               <dd className="tabular-nums">{formatUnits(payment.mainUnits, USDC_DECIMALS)} USDC</dd>
@@ -80,36 +80,46 @@ export default async function PayPage({ params, searchParams }: PageProps<"/pay/
             <span className="text-3xl font-bold tabular-nums">{formatUnits(payment.eurCents, 2)} EUR</span>
           </div>
           <div className="rounded-button border border-line bg-control p-4">
-            <p className="text-sm text-fg-muted">You pay</p>
+            <p className="text-sm text-fg-muted">Amount in USDC</p>
             <p className="text-2xl font-bold text-accent tabular-nums">
               {formatUnits(payment.totalUnits, USDC_DECIMALS)} USDC
             </p>
           </div>
         </GlassCard>
 
-        <GlassCard as="section" aria-label="Payment" className="flex flex-col items-center gap-4 text-center">
-          <PaymentStatus reference={ref} initial={initial}>
-            <h2 className="text-2xl font-bold">
-              Pay in seconds
-            </h2>
-            <div className="relative rounded-card bg-white p-3 shadow-xl">
-              {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
-              <img src={qr} alt="Solana Pay QR code" width={240} height={240} className="rounded-lg" />
-              <ZapyMark className="absolute top-1/2 left-1/2 size-12 -translate-x-1/2 -translate-y-1/2 ring-4 ring-white" />
+        <GlassCard as="section" aria-label="Payment" className="flex flex-col items-center gap-4 text-center max-md:has-data-paid:-order-1">
+          <PaymentStatus
+            reference={ref}
+            initial={initial}
+            amount={`${formatUnits(payment.totalUnits, USDC_DECIMALS)} USDC`}
+          >
+            <h2 className="text-2xl font-bold">Pay in seconds</h2>
+            {/* On a phone the button comes first: nobody can scan their own screen. */}
+            <div className="flex w-full flex-col items-center gap-4 md:flex-col-reverse">
+              <div className="flex w-full flex-col gap-3">
+                <a href={link} className={buttonStyles({ size: "lg", className: "w-full" })}>
+                  Open in wallet app
+                </a>
+                {api.protocol !== "https:" && (
+                  <p className="text-sm text-danger">Wallets need a public HTTPS URL to use this QR code.</p>
+                )}
+              </div>
+              <div className="flex flex-col items-center gap-3">
+                <p className="text-sm text-fg-muted md:hidden">Or scan this code from another device</p>
+                <div className="relative rounded-card bg-white p-3 shadow-xl">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
+                  <img src={qr} alt="Solana Pay QR code" width={240} height={240} className="rounded-lg" />
+                  <ZapyMark className="absolute top-1/2 left-1/2 size-12 -translate-x-1/2 -translate-y-1/2 ring-4 ring-white" />
+                </div>
+                <p className="hidden text-fg-muted md:block">Scan with your phone&apos;s wallet</p>
+              </div>
             </div>
-            <p className="text-fg-muted">Scan with your phone&apos;s wallet</p>
-            <a href={link} className={buttonStyles({ size: "lg", className: "w-full" })}>
-              Open in wallet app
-            </a>
-            {api.protocol !== "https:" && (
-              <p className="text-sm text-danger">Wallets need a public HTTPS URL to use this QR code.</p>
-            )}
+            <p className="text-xs text-fg-muted">
+              Settled on Solana. The network fee is usually under $0.01. If this freelancer has never been
+              paid in USDC before, the payment also opens their USDC accounts, a one-off deposit of about
+              0.002 SOL each.
+            </p>
           </PaymentStatus>
-          <p className="text-xs text-fg-muted">
-            Settled on Solana. The network fee is usually under $0.01. If this freelancer has never been
-            paid in USDC before, the payment also opens their USDC accounts, a one-off deposit of about
-            0.002 SOL each.
-          </p>
         </GlassCard>
       </main>
     </div>
