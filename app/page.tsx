@@ -8,7 +8,6 @@ import { Footer } from "@/components/landing/footer";
 import { Hero } from "@/components/landing/hero";
 import { Navbar } from "@/components/landing/navbar";
 import { SmoothScroll } from "@/components/landing/smooth-scroll";
-import { SideBolt } from "@/components/landing/side-bolt";
 import { SocialProof } from "@/components/landing/social-proof";
 import { LandingMotion } from "@/components/landing/landing-motion";
 
@@ -101,7 +100,6 @@ export default function Home() {
       <Navbar />
       {/* The top padding leaves room for the fixed navbar. */}
       <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-3 pt-20 md:px-6 md:pt-24">
-        <SideBolt />
         <main className="flex flex-col gap-24 md:gap-40">
           <div className="flex flex-col gap-8">
             <Hero />

@@ -5,6 +5,7 @@ import type { PointerEvent, ReactNode } from "react";
 import { FloatingChip, ZapyCoin } from "@/components/brand";
 import { cx } from "@/lib/ui/cx";
 import { PillLink } from "./pill-link";
+import { SideBolt } from "./side-bolt";
 
 type FloatingProps = {
   children: ReactNode;
@@ -63,8 +64,9 @@ export function Hero() {
     <section
       aria-labelledby="hero-title"
       onPointerMove={follow}
-      className="relative flex min-h-[36rem] flex-col items-center justify-center gap-6 overflow-hidden glass rounded-card bg-linear-to-br from-accent-from/30 to-accent-to/30 px-4 py-16 text-center text-fg md:min-h-[44rem]"
+      className="glass relative mx-auto flex min-h-[32rem] w-full max-w-5xl flex-col items-center justify-center gap-5 overflow-hidden rounded-card bg-linear-to-br from-brand-from/85 to-brand-to/85 px-4 py-12 text-center text-[#1d1418] md:min-h-[38rem]"
     >
+      <SideBolt />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block">
         <Floating className="top-16 left-12" depth={18} delay={0} {...shared}>
           <FloatingChip className={`${CHIP} [--tilt:-6deg]`} title="Your wallet" detail="80%" />
