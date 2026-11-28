@@ -15,7 +15,7 @@ const FEATURES: Feature[] = [
   {
     id: "payments",
     title: ["Get", "paid"],
-    text: "Your client scans a Solana Pay code and pays in USDC on devnet. Tested with Solflare; Phantom on iPhone does not work yet. The exchange rate is simulated.",
+    text: "Your client scans a Solana Pay code and pays in USDC on devnet. Tested with Solflare and Phantom. The exchange rate is simulated.",
     link: { href: "/pay/demo", label: "demo payment" },
     cards: [
       {

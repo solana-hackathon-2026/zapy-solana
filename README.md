@@ -4,26 +4,33 @@ International invoices for freelancers. The client pays in USDC through a Solana
 code, with no intermediary in the payment. One transaction splits the amount between the
 freelancer's wallet and their tax wallet.
 
-Solana **devnet** only. Hackathon prototype in progress.
+Hackathon prototype, **tested on Solana devnet only. There are no real payments**: all SOL and USDC
+used are test tokens with no value.
 
-Test deployment: https://zapy-three.vercel.app/pay/demo
+| Try it | Link |
+|---|---|
+| Landing page | https://zapy-three.vercel.app |
+| Demo payment | https://zapy-three.vercel.app/pay/demo |
+| Demo panel, no sign-in | https://zapy-three.vercel.app/demo |
 
 ## Status
 
 | Area | State |
 |---|---|
-| Solana program (Rust, Anchor) | [Deployed on devnet](#solana-program): splits a USDC payment between payout and tax wallets and saves a receipt |
+| Landing page and public demo panel | Live. The demo panel shows sample data, saves and sends nothing |
+| Solana program (Rust, Anchor) | [Deployed on devnet](#solana-program) and used by the published demo payment |
+| Demo payment: Solana Pay QR, split and on-chain verification | Paid on devnet from the published site with Solflare and with Phantom on iOS |
 | Integer money and payment split | Implemented, unit tested |
-| Transaction request, QR page, on-chain verification | Demo invoice only. Paid on devnet with Solflare; [Phantom iOS fails](https://github.com/solana-hackathon-2026/zapy-solana/issues/36) |
-| Database schema | Applied to the hosted Supabase project, [account isolation checked](supabase/README.md#account-isolation) |
-| Phone login | [Built](app/api/auth/README.md), real text message received and used to sign in on a local machine; not deployed |
-| Invoices | Screens with sample data, nothing is saved |
-| Clients | Screens and server actions for the client list |
-| Tax folder | Built with sample data: [Spain, US and France scenarios](#tax-folder-scenarios), CSV export for the accountant |
+| Database | Supabase, [account isolation checked](supabase/README.md#account-isolation) |
+| Phone login (Vonage Verify) | [Live](app/api/auth/README.md): a real text message with a code signs in |
+| Settings: wallets and tax share | Screen and server built; linking from a wallet app not verified here |
+| Clients | List and new client, saved in the database. No screens to edit or delete yet |
+| Invoices | Server built. The screens still show sample data and save nothing |
+| Payments for real invoices | Not built: only the demo invoice can be paid |
+| Tax folder | Sample data: [Spain, US and France scenarios](#tax-folder-scenarios), CSV export for the accountant |
+| ElevenLabs voice messages | Message preview in 6 languages. Live audio only runs locally ([details](#voice-messages-elevenlabs)). Sending is simulated |
 | Exchange rate | Simulated fixed rate |
-| ElevenLabs voice messages | Reminders, corrected invoices and payment claims in 6 languages, preview before sending, browser voice fallback ([details](#voice-messages-elevenlabs)) |
-| Vonage | [Phone login codes (Verify), live and simulated](lib/vonage/README.md) |
-| Firecrawl | Not built |
+| Vonage Messages and SIM Swap, Firecrawl | Not built, out of scope for now |
 
 ## Solana program
 
@@ -36,6 +43,9 @@ hackathon and deployed from Solana Playground. Owner: Michella ([@Michella-stack
 `pay_invoice(invoice_id, amount, tax_bps)` moves devnet USDC from the client to the freelancer's
 payout wallet and tax wallet in one signature, then saves a receipt account on chain and emits an
 `InvoicePaid` event.
+
+**Devnet evidence:** a [payment of the demo invoice from the published site](https://explorer.solana.com/tx/5pGi5a8mZzeRx8u2nRwLCqLipFwmCedv89b7hgoZDi6hgzY4uFKzwAuy6U4YzLzqNsjjo7f11rPHHbhPbpJep2g8?cluster=devnet)
+through the program: 0.88 test USDC to the payout wallet, 0.22 to the tax wallet.
 
 **Security checks**
 
@@ -122,13 +132,14 @@ sent until the freelancer has listened and confirmed. Sending to the client is s
   `/reminders/inbox` with sent and received demo messages.
 - If ElevenLabs is not available (no key, production build, or an API error), the browser's own
   voice reads the message (`lib/reminders/browser-voice.ts`), clearly labelled.
-- The audio route needs a signed-in session; production always uses the simulated mode (see below).
+- Live audio needs a signed-in session; production always uses the simulated mode (see below).
+  The public demo shows the written message only.
 
 Try it at `/reminders` (new message) and `/reminders/inbox` (sent and received messages, demo
 data for now). Set `ELEVENLABS_API_KEY` in `.env.local` for live audio; without it the page runs
 in a clearly labelled simulated mode (text only).
 
-**Live audio only runs locally.** The preview route requires a session. The client name, your
+**Live audio only runs locally.** Without a session the preview route returns the text only. The client name, your
 name and the invoice number are short free text that gets spoken, anyone with an allowed phone
 number can sign in, and nothing limits how much one account spends. So a production build
 (Vercel, or `npm run build` followed by `npm start`) always runs in simulated mode, even with a
@@ -160,7 +171,8 @@ Supabase variables, `AUTH_SECRET` and a way to send codes, see
 
 ### Testing with a phone
 
-1. In Solflare, switch the network to Devnet. Use a wallet created only for testing.
+1. In Solflare or Phantom, switch the network to Devnet (in Phantom, inside Testnet Mode). Use a
+   wallet created only for testing.
 2. Get devnet SOL at https://faucet.solana.com and test USDC at https://faucet.circle.com
    for the paying wallet. It must differ from the payout and tax wallets.
 3. Open the test deployment on a computer. To test local changes instead, expose the app over
@@ -180,6 +192,7 @@ npx vercel@latest deploy --prod
 ```
 
 The production environment needs `APP_URL`, `DEMO_PAYOUT_WALLET` and `DEMO_TAX_WALLET`.
+`ZAPY_USE_PROGRAM=1` pays through the Solana program; remove it to use two plain USDC transfers.
 
 Sign-in also needs the three Supabase variables, `AUTH_SECRET` and the two Vonage credentials.
 Without them the panel stays closed. With the Vonage credentials, any visitor can cause text
