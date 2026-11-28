@@ -1,0 +1,123 @@
+/*
+ * Single source of truth for every visual value ("Glass" design system).
+ * Dark is the base theme; the light theme follows the system setting.
+ * tests/ui/contrast.test.ts reads this file: keep colors as #rrggbb or rgb(r g b / a).
+ */
+:root {
+  color-scheme: dark;
+
+  --bg: #07070c;
+  --text: #f5f5f0;
+  --text-secondary: #c4c4d0;
+
+  --accent: #ff3ea5;
+  --accent-from: #ff74c0;
+  --accent-to: #ff2e9a;
+  --on-accent: #07070c;
+
+  /* Reserved for everything in the tax folder. */
+  --tax: #3ee0ff;
+
+  --info: #b9a6ff;
+  --success: #4ade9a;
+  --warning: #ffc857;
+  --danger: #ff8a80;
+  --on-danger: #07070c;
+
+  --surface: rgb(18 18 28 / 0.72);
+  --surface-solid: rgb(18 18 28 / 0.97);
+  --control: rgb(7 7 12 / 0.6);
+  --hover: rgb(245 245 240 / 0.08);
+  --line: rgb(255 255 255 / 0.12);
+  --control-line: #83839a;
+
+  --blob-pink: #ff3ea5;
+  --blob-cyan: #3ee0ff;
+  --blob-violet: #8b5cf6;
+  /* Above 0.3, text and focus rings drawn straight on the cyan blob fail contrast. */
+  --blob-opacity: 0.3;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+
+    --bg: #f4f2f8;
+    --text: #14131c;
+    --text-secondary: #45435a;
+
+    --accent: #b00860;
+    --accent-from: #ff74c0;
+    --accent-to: #ff2e9a;
+    --on-accent: #07070c;
+
+    --tax: #005a70;
+
+    --info: #4c32ad;
+    --success: #085c39;
+    --warning: #744500;
+    --danger: #a3211a;
+    --on-danger: #ffffff;
+
+    --surface: rgb(255 255 255 / 0.72);
+    --surface-solid: rgb(255 255 255 / 0.97);
+    --control: rgb(255 255 255 / 0.8);
+    --hover: rgb(20 19 28 / 0.06);
+    --line: rgb(20 19 28 / 0.12);
+    --control-line: #6f6c84;
+
+    --blob-opacity: 0.3;
+  }
+}
+
+/* Exposes the variables as Tailwind utilities: bg-surface, text-fg-muted, rounded-card... */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--text);
+  --color-fg-muted: var(--text-secondary);
+  --color-accent: var(--accent);
+  --color-accent-from: var(--accent-from);
+  --color-accent-to: var(--accent-to);
+  --color-on-accent: var(--on-accent);
+  --color-tax: var(--tax);
+  --color-info: var(--info);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --color-surface: var(--surface);
+  --color-control: var(--control);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-control-line: var(--control-line);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+
+  /* Type scale: 12 / 14 / 16 / 20 / 24 / 32 px. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 2.5rem;
+
+  /*
+   * Spacing scale: use the steps 1, 2, 3, 4, 6, 8 and 12 (4 / 8 / 12 / 16 / 24 / 32 / 48 px).
+   */
+  --spacing: 0.25rem;
+  --spacing-touch: 2.75rem; /* Minimum 44px touch target. */
+  --spacing-tabbar: 4.5rem;
+  --spacing-sidebar: 15rem;
+
+  --radius-card: 28px;
+  --radius-button: 18px;
+  --radius-control: 14px;
+
+  --blur-glass: 30px;
+}

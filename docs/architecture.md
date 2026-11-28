@@ -24,3 +24,12 @@ One Next.js application (web and API) with Supabase for data.
 | `lib/solana/` | Transaction building and verification |
 | `lib/<integration>/` | One module per external service, with a simulated mode |
 | `supabase/migrations/` | Database schema |
+| `styles/tokens.css` | Design tokens (dark and light) |
+| `components/ui/` | Presentational components, without business logic or data fetching |
+| `components/layout/` | Panel navigation and page header |
+| `lib/ui/` | Formatting and status helpers used by the components |
+
+## UI
+
+Run `npm run dev` and open `/dev/ui` to see every component and state. The page returns 404 in
+production builds. The panel text is in English.

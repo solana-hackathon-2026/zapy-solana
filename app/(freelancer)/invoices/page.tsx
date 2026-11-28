@@ -1,8 +1,11 @@
+import { PageHeader } from "@/components/layout";
+import { EmptyState } from "@/components/ui";
+
 export default function Page() {
   return (
-    <main className="p-6">
-      <h1 className="text-2xl font-semibold">Invoices</h1>
-      <p>Not built yet.</p>
-    </main>
+    <>
+      <PageHeader title="Invoices" />
+      <EmptyState title="Not built yet" description="Your invoices will appear here." />
+    </>
   );
 }

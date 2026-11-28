@@ -38,7 +38,7 @@ export default async function PayPage({ params, searchParams }: PageProps<"/pay/
       {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
       <img src={qr} alt="Solana Pay QR code" width={320} height={320} />
       {api.protocol !== "https:" && (
-        <p className="text-sm text-red-600">Wallets need a public HTTPS URL to use this QR code.</p>
+        <p className="text-sm text-danger">Wallets need a public HTTPS URL to use this QR code.</p>
       )}
       <PaymentStatus reference={ref} />
     </main>
