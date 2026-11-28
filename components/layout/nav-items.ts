@@ -28,6 +28,17 @@ export const navItems: NavItem[] = [
   { href: "/settings", label: "Settings", icon: "settings" },
 ];
 
+/**
+ * The same sections for the public demo, under /demo. It has no sub pages: creating a
+ * message needs a session, so Reminders shows the sample inbox only.
+ */
+export const demoNavItems: NavItem[] = navItems.map(({ href, label, icon, tone }) => ({
+  href: `/demo${href}`,
+  label,
+  icon,
+  tone,
+}));
+
 /** A section stays active on its sub pages, e.g. /invoices/42. */
 export function isActivePath(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);

@@ -7,6 +7,7 @@ const LINKS = [
   { href: "#payments", label: "Payments" },
   { href: "#taxes", label: "Taxes" },
   { href: "#panel", label: "Panel" },
+  { href: "/demo", label: "Demo panel" },
 ];
 
 /** Fixed at the top: logo, menu in a pill (from tablets up), theme button, log in and the demo. */

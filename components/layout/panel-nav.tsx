@@ -6,7 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { ZapyBolt, ZapyLogo } from "@/components/brand";
 import { cx } from "@/lib/ui/cx";
 import { NavIcon } from "./nav-icon";
-import { isActivePath, navItems } from "./nav-items";
+import { demoNavItems, isActivePath, navItems } from "./nav-items";
 
 const STORAGE_KEY = "zapy:nav-collapsed";
 
@@ -39,8 +39,10 @@ function writeCollapsed(value: boolean) {
  * Fixed glass navigation: bottom tab bar on phones, sidebar from `md` up.
  * On wide screens the sidebar can shrink to an icon rail. Its width lives in the
  * CSS variable --nav-width (see globals.css), so the page content moves with it.
+ * With `demo` every link stays inside the public demo.
  */
-export function PanelNav() {
+export function PanelNav({ demo = false }: { demo?: boolean }) {
+  const items = demo ? demoNavItems : navItems;
   const pathname = usePathname();
   // The server always renders the full sidebar; the browser then applies the saved choice.
   const collapsed = useSyncExternalStore(subscribe, readCollapsed, () => false);
@@ -62,14 +64,14 @@ export function PanelNav() {
     >
       {/* Team logo, drawn in components/brand/zapy-logo.tsx. */}
       <Link
-        href="/dashboard"
+        href="/"
         className={cx("hidden rounded-button px-3 pt-2 pb-4 md:flex", collapsed && "md:justify-center md:px-0")}
       >
         {collapsed ? <ZapyBolt className="size-8" /> : <ZapyLogo />}
         {collapsed && <span className="sr-only">Zapy home</span>}
       </Link>
       <ul className="flex md:flex-col md:gap-1">
-        {navItems.map((item) => {
+        {items.map((item) => {
           const active = isActivePath(pathname, item.href);
           const tax = item.tone === "tax";
           return (

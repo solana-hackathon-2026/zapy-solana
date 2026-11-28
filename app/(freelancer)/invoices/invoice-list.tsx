@@ -4,7 +4,16 @@ import { formatDate } from "@/lib/invoices/format";
 import type { Invoice } from "@/lib/invoices/types";
 import { toDisplayStatus } from "@/lib/ui/invoice-status";
 
-export function InvoiceList({ invoices, today }: { invoices: Invoice[]; today: string }) {
+export function InvoiceList({
+  invoices,
+  today,
+  base = "",
+}: {
+  invoices: Invoice[];
+  today: string;
+  /** "/demo" in the public demo. */
+  base?: "" | "/demo";
+}) {
   if (invoices.length === 0) {
     return (
       <EmptyState
@@ -25,7 +34,7 @@ export function InvoiceList({ invoices, today }: { invoices: Invoice[]; today: s
           key: "number",
           header: "Invoice",
           render: (invoice) => (
-            <Link href={`/invoices/${invoice.id}`} className="inline-flex min-h-touch flex-col justify-center">
+            <Link href={`${base}/invoices/${invoice.id}`} className="inline-flex min-h-touch flex-col justify-center">
               <span className="font-semibold underline">{invoice.number}</span>
               <span className="text-fg-muted">{invoice.clientName}</span>
             </Link>

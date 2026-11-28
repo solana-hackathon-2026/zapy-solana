@@ -67,8 +67,8 @@ const FEATURES: Feature[] = [
   {
     id: "panel",
     title: ["Your", "panel"],
-    text: "Sign in with a code sent to your phone to see invoices and voice reminders. Invoices still show example data and are not saved, and voice audio is simulated on the published site.",
-    link: { href: "/login", label: "log in to the panel" },
+    text: "Look around the demo panel, or sign in with a code sent to your phone to use invoices and voice reminders. Invoices still show example data and are not saved, and voice audio is simulated on the published site.",
+    link: { href: "/demo", label: "the demo panel" },
     cards: [
       {
         id: "invoices",

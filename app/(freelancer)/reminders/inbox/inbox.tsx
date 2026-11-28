@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ZapyMark } from "@/components/brand";
-import { Badge, ButtonLink, GlassCard } from "@/components/ui";
+import { Badge, Button, ButtonLink, GlassCard } from "@/components/ui";
 import type { MessageKind } from "@/lib/elevenlabs/reminder";
 import {
   DEMO_CONVERSATIONS,
@@ -31,7 +31,8 @@ const time = (iso: string) =>
   );
 const duration = (seconds: number) => `0:${String(seconds).padStart(2, "0")}`;
 
-export function Inbox() {
+/** `canWrite` is false in the public demo, where no new message can be created. */
+export function Inbox({ canWrite = true }: { canWrite?: boolean }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [openId, setOpenId] = useState(DEMO_CONVERSATIONS[0].id);
   const open = DEMO_CONVERSATIONS.find((c) => c.id === openId) ?? DEMO_CONVERSATIONS[0];
@@ -85,9 +86,13 @@ export function Inbox() {
                 Invoice {open.invoiceNumber} · speaks {open.languageLabel}
               </p>
             </div>
-            <ButtonLink href="/reminders" size="md">
-              New voice message
-            </ButtonLink>
+            {canWrite ? (
+              <ButtonLink href="/reminders" size="md">
+                New voice message
+              </ButtonLink>
+            ) : (
+              <Button disabled>New voice message</Button>
+            )}
           </div>
           {shown.length === 0 ? (
             <p className="py-8 text-center text-fg-muted">
