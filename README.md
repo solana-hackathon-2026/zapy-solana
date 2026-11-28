@@ -15,10 +15,12 @@ Test deployment: https://zapy-three.vercel.app/pay/demo
 | Integer money and payment split | Implemented, unit tested |
 | Transaction request, QR page, on-chain verification | Demo invoice only. Paid on devnet with Solflare; [Phantom iOS fails](https://github.com/solana-hackathon-2026/zapy-solana/issues/36) |
 | Database schema | Applied to the hosted Supabase project, [account isolation checked](supabase/README.md#account-isolation) |
-| Login, clients, invoices, tax folder | Not built |
+| Phone login | [Built](app/api/auth/README.md), real text message received and used to sign in on a local machine; not deployed |
+| Invoices | Screens with sample data, nothing is saved |
+| Clients, tax folder | Not built |
 | Exchange rate | Simulated fixed rate |
 | ElevenLabs voice messages | Preview page, live or simulated (see below) |
-| Vonage | [Credentials and simulated mode](lib/vonage/README.md), no live calls yet |
+| Vonage | [Verify codes, live and simulated](lib/vonage/README.md); Messages not built |
 | Firecrawl | Not built |
 
 ## Voice messages (ElevenLabs)
@@ -50,11 +52,11 @@ Try it at `/reminders` (new message) and `/reminders/inbox` (sent and received m
 data for now). Set `ELEVENLABS_API_KEY` in `.env.local` for live audio; without it the page runs
 in a clearly labelled simulated mode (text only).
 
-**Live audio only runs locally.** The preview route has no login yet, and the client name, your
-name and the invoice number are short free text that gets spoken, so anyone who can reach the
-route could spend the account's credits on it. Until login exists, a production build (Vercel, or
-`npm run build` followed by `npm start`) always runs in simulated mode, even with a key
-(`simulatedReason` in `lib/elevenlabs/index.ts`). Use `npm run dev` to hear real audio.
+**Live audio only runs locally.** The preview route requires a session. The client name, your
+name and the invoice number are short free text that gets spoken, anyone with an allowed phone
+number can sign in, and nothing limits how much one account spends. So a production build
+(Vercel, or `npm run build` followed by `npm start`) always runs in simulated mode, even with a
+key (`simulatedReason` in `lib/elevenlabs/index.ts`). Use `npm run dev` to hear real audio.
 
 **Limits.** Reasons are picked from a list rather than typed, so every sentence is written in
 advance in each language and the translations are always correct. Free-text notes would need a
@@ -71,6 +73,10 @@ npm run dev
 ```
 
 Set `DEMO_PAYOUT_WALLET` and `DEMO_TAX_WALLET`, then open `/pay/demo`.
+
+The panel (`/dashboard` and the other sections) requires a sign-in at `/login`. It needs the
+Supabase variables, `AUTH_SECRET` and a way to send codes, see
+[app/api/auth/README.md](app/api/auth/README.md).
 
 ### Testing with a phone
 
@@ -94,6 +100,10 @@ npx vercel@latest deploy --prod
 ```
 
 The production environment needs `APP_URL`, `DEMO_PAYOUT_WALLET` and `DEMO_TAX_WALLET`.
+
+Sign-in also needs the three Supabase variables, `AUTH_SECRET` and the two Vonage credentials.
+Without them the panel stays closed. With the Vonage credentials, any visitor can cause text
+messages to be sent, within the [send limits](app/api/auth/README.md#limits).
 
 ## Checks
 

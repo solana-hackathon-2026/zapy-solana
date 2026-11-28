@@ -49,13 +49,18 @@ is enabled.
 | `invoices` | Read, create (always as `open`) | Everything |
 | `payment_requests` | Read | Everything |
 | `payments` | Read | Everything |
+| `login_attempts` | Nothing | Everything |
+
+The two functions of the login (`create_login_attempt`, `claim_login_check`) run for the service
+role only.
 
 Other accounts and visitors without a session get nothing. The public payment page therefore
 reads through the server, and every service role query must filter by owner.
 
 ## Login and the `freelancers` row
 
-Chosen design for the SMS login. It is not built yet.
+Design of the SMS login, implemented in `lib/auth/`. The routes, limits and what is stored are
+described in [app/api/auth/README.md](../app/api/auth/README.md).
 
 1. Vonage Verify sends the code and checks it.
 2. When the code is correct, the server looks the account up by phone number. If there is none,
@@ -69,10 +74,9 @@ Chosen design for the SMS login. It is not built yet.
 
 Only the server creates accounts, which is why public sign-up is disabled.
 
-Still open for the login work:
+Each user is marked with `app_metadata.sign_in` (`live` or `simulated`). The simulated mode only
+enters accounts marked `simulated`.
 
-- Limit how often a code can be requested, which probably needs a new migration.
-- Never log codes or full phone numbers.
-- The Vonage simulated mode must not let anyone sign in as any phone number on a deployed site.
-- Supabase limits token verifications per IP address, and here they all come from the server.
-  Check the limit in the dashboard.
+[Supabase limits token verifications per IP address](https://supabase.com/docs/guides/auth/rate-limits),
+30 every 5 minutes by default, and here they all come from the server. Check the value under
+**Authentication → Rate Limits**. The app does not forward the visitor's address to Supabase.
