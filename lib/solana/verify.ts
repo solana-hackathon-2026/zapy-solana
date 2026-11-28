@@ -64,6 +64,11 @@ export type PaymentOutcome =
   | { status: "review"; reason: VerifyError | "QUOTE_EXPIRED" | "ALREADY_PAID" }
   | { status: "ignored" };
 
+/** True if a rejected transaction still sent money to either wallet. */
+function movedFunds(result: Extract<VerifyResult, { ok: false }>): boolean {
+  return result.mainReceived > 0n || result.taxReceived > 0n;
+}
+
 /**
  * Decides what to record. Money that reached either wallet is never discarded:
  * anything unexpected goes to "review".
@@ -73,11 +78,33 @@ export function classifyPayment(
   context: { paidAt: Date; quoteExpiresAt: Date; invoiceAlreadyPaid: boolean },
 ): PaymentOutcome {
   if (!result.ok) {
-    return result.mainReceived > 0n || result.taxReceived > 0n
+    return movedFunds(result)
       ? { status: "review", reason: result.code }
       : { status: "ignored" };
   }
   if (context.invoiceAlreadyPaid) return { status: "review", reason: "ALREADY_PAID" };
   if (context.paidAt > context.quoteExpiresAt) return { status: "review", reason: "QUOTE_EXPIRED" };
   return { status: "confirmed" };
+}
+
+export type PaymentSummary =
+  | { status: "pending" }
+  | { status: "paid"; signature: string }
+  | { status: "review"; signature: string; code: VerifyError };
+
+/**
+ * Status of a payment request from every transaction carrying its reference.
+ * A valid payment wins. Transactions that moved no money to us are ignored.
+ */
+export function summarizePayments(
+  payments: readonly { signature: string; result: VerifyResult }[],
+): PaymentSummary {
+  const valid = payments.find((p) => p.result.ok);
+  if (valid) return { status: "paid", signature: valid.signature };
+  for (const { signature, result } of payments) {
+    if (!result.ok && movedFunds(result)) {
+      return { status: "review", signature, code: result.code };
+    }
+  }
+  return { status: "pending" };
 }

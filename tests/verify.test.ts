@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { USDC_MINT } from "@/lib/solana/constants";
-import { classifyPayment, verifyPayment, type ChainTransaction } from "@/lib/solana/verify";
+import {
+  classifyPayment,
+  summarizePayments,
+  verifyPayment,
+  type ChainTransaction,
+} from "@/lib/solana/verify";
 
 const expected = {
   reference: "REF",
@@ -59,5 +64,36 @@ describe("classifyPayment", () => {
 
   it("ignores transactions that moved no money to us", () => {
     expect(classifyPayment(verifyPayment(tx({ main: "0", tax: "0" }), expected), context)).toEqual({ status: "ignored" });
+  });
+});
+
+describe("summarizePayments", () => {
+  const found = (signature: string, options: Parameters<typeof tx>[0] = {}) => ({
+    signature,
+    result: verifyPayment(tx(options), expected),
+  });
+  const failed = found("FAILED", { err: { InstructionError: [] } });
+  const empty = found("EMPTY", { main: "0", tax: "0" });
+  const partial = found("PARTIAL", { main: "1" });
+  const valid = found("VALID");
+
+  it("stays pending without transactions", () => {
+    expect(summarizePayments([])).toEqual({ status: "pending" });
+  });
+
+  it("ignores failed transactions and those that moved no funds", () => {
+    expect(summarizePayments([failed, empty])).toEqual({ status: "pending" });
+  });
+
+  it("sends an unexpected payment that moved funds to review, skipping empty attempts", () => {
+    expect(summarizePayments([failed, empty, partial])).toEqual({
+      status: "review",
+      signature: "PARTIAL",
+      code: "MAIN_AMOUNT_MISMATCH",
+    });
+  });
+
+  it("reports paid when a valid payment exists among other attempts", () => {
+    expect(summarizePayments([failed, partial, valid])).toEqual({ status: "paid", signature: "VALID" });
   });
 });
