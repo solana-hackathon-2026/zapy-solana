@@ -6,8 +6,10 @@ import { MAX_SPEED, MIN_SPEED, TONE_KEYS, VOICE_IDS } from "@/lib/elevenlabs/voi
 
 // Builds a voice message preview (reminder, correction or claim). It never sends anything: the freelancer reviews it first.
 // The sentences are written in advance, but client name, your name and invoice number are short
-// free text that gets spoken, so the route requires a session. Live audio is still off in
-// production (see simulatedReason in lib/elevenlabs): nothing limits how much one account spends.
+// free text that gets spoken, so only a signed-in freelancer gets live ElevenLabs audio. Without a
+// session (the public demo, #44) the route still answers with the text in simulated mode, and the
+// page reads it with the browser's own voice: no key is used and no credits are spent.
+// Live audio is still off in production (see simulatedReason in lib/elevenlabs).
 const Body = z.object({
   clientName: z.string().trim().min(1).max(60),
   freelancerName: z.string().trim().min(1).max(60),
@@ -25,10 +27,6 @@ const Body = z.object({
 }).refine((body) => isReasonOf(body.kind, body.reason), { path: ["reason"] });
 
 export async function POST(request: Request) {
-  if (!(await getFreelancerId())) {
-    return Response.json({ code: "UNAUTHENTICATED" }, { status: 401 });
-  }
-
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return Response.json({ code: "INVALID_INPUT" }, { status: 400 });
@@ -38,8 +36,9 @@ export async function POST(request: Request) {
   const text = messageText(message);
   // Same message in the freelancer's language, so they know exactly what the client hears.
   const translation = ownLanguage === message.language ? null : messageText({ ...message, language: ownLanguage });
+  const signedIn = Boolean(await getFreelancerId());
   try {
-    const note = await generateVoiceNote(text, { voiceId, tone, speed });
+    const note = await generateVoiceNote(text, { voiceId, tone, speed }, { signedIn });
     return Response.json({ text, translation, ...note }, { headers: { "Cache-Control": "no-store" } });
   } catch (cause) {
     console.error("Voice note failed", cause);

@@ -40,4 +40,19 @@ describe("live voice is off in production until login exists", () => {
     vi.stubEnv("ELEVENLABS_API_KEY", "");
     expect(simulatedReason()).toBe("no_key");
   });
+
+  it("never spends credits for a visitor without a session, even locally with a key", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("VERCEL", "");
+    vi.stubEnv("ELEVENLABS_API_KEY", "test");
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+
+    await expect(generateVoiceNote("Hi", options, { signedIn: false })).resolves.toEqual({
+      mode: "simulated",
+      audioBase64: null,
+      simulatedReason: "demo",
+    });
+    expect(fetch).not.toHaveBeenCalled();
+  });
 });
