@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { buttonStyles } from "@/components/ui";
+import { ButtonLink, buttonStyles } from "@/components/ui";
 import type { PaymentSummary } from "@/lib/solana/verify";
 
 export type PaymentViewProps = {
@@ -40,6 +40,9 @@ export function PaymentView({ state, amount, children }: PaymentViewProps) {
             >
               View transaction
             </a>
+            <ButtonLink href="/" size="lg" className="w-full">
+              Back to Zapy
+            </ButtonLink>
           </div>
         )}
         {state.status === "review" && (

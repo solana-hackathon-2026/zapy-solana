@@ -81,7 +81,7 @@ export function Hero() {
       </div>
 
       <p className="relative rounded-full border border-current/40 px-4 py-1 text-sm font-semibold">
-        Prototype on Solana devnet
+        Powered by Solana · devnet prototype
       </p>
       <h1
         id="hero-title"
