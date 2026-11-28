@@ -73,10 +73,10 @@ export function PanelNav({ demo = false }: { demo?: boolean }) {
         open && hoverDevice && "md:bg-(--surface-solid)! md:shadow-[0_24px_60px_-20px_var(--glass-shadow)]",
       )}
     >
-      {/* Team logo. It goes to the landing page (the panel's Home is the first item below). */}
+      {/* Team logo. Signed in, it goes to the panel's Home; in the public demo, to the landing page. */}
       <Link
-        href="/"
-        aria-label="Zapy home page"
+        href={demo ? "/" : "/dashboard"}
+        aria-label={demo ? "Zapy home page" : "Zapy dashboard"}
         className={cx("hidden h-12 items-center rounded-button px-3 pb-2 md:flex", rail && "md:justify-center md:px-0")}
       >
         <ThemeLogo compact={rail} />

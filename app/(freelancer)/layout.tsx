@@ -28,7 +28,7 @@ export default async function FreelancerLayout({ children }: { children: React.R
       </a>
       {/* Phones: the logo sits in a small glass bar at the top (the sidebar shows it from md up). */}
       <header className="glass sticky top-2 z-10 mx-2 mt-2 flex items-center justify-between rounded-card px-4 py-2 md:hidden">
-        <Link href="/" className="inline-flex min-h-touch items-center rounded-button">
+        <Link href="/dashboard" className="inline-flex min-h-touch items-center rounded-button">
           <ZapyLogo />
         </Link>
         <div className="flex items-center gap-2">
