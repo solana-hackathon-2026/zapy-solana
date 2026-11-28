@@ -201,10 +201,8 @@
   background: radial-gradient(circle, var(--blob-violet), transparent 65%);
 }
 
-@media (prefers-color-scheme: light) {
-  .coin-glow {
-    background: radial-gradient(circle, var(--blob-pink), transparent 65%);
-  }
+:root[data-theme="light"] .coin-glow {
+  background: radial-gradient(circle, var(--blob-pink), transparent 65%);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { BOLT_PATH, ZapyMark } from "@/components/brand";
+import { ZapyCoin, ZapyMark } from "@/components/brand";
 import { cx } from "@/lib/ui/cx";
 
 const EDGE = [-3, -2, -1, 0, 1, 2, 3];
@@ -121,32 +121,13 @@ function ZapCoin() {
 
 function CoinFace({ face }: { face: (typeof COIN_FACES)[number] }) {
   return (
-    <span
-      aria-hidden="true"
-      className={cx(
-        "relative grid size-full place-items-center rounded-full",
-        "bg-[repeating-conic-gradient(from_0deg,#f6d3c4_0deg_5deg,#b8776c_5deg_10deg)]",
-        "shadow-[0_10px_24px_-10px_rgb(90_40_40/0.55),inset_0_-3px_6px_rgb(90_40_40/0.35)]",
+    <ZapyCoin className="size-full">
+      {face.ticker === "ZAPY" ? undefined : (
+        <span className="font-display text-[0.68rem] leading-none tracking-tight text-[#6e3330] [text-shadow:0_1px_0_rgb(255_255_255/0.7)] sm:text-[0.78rem]">
+          {face.ticker}
+        </span>
       )}
-    >
-      <span
-        className={cx(
-          "absolute inset-[9%] grid place-items-center rounded-full",
-          "bg-[radial-gradient(circle_at_30%_22%,rgb(255_255_255/0.9),transparent_34%),conic-gradient(from_210deg,#f9d9cb,#d99a8a,#fbe3d8,#c47f73,#f4cbbb,#e0a594,#f9d9cb)]",
-          "shadow-[inset_0_2px_3px_rgb(255_255_255/0.85),inset_0_-3px_6px_rgb(90_40_40/0.3)]",
-        )}
-      >
-        {face.ticker === "ZAPY" ? (
-          <svg viewBox="0 0 64 64" className="size-[58%]">
-            <path d={BOLT_PATH} fill="#7a3b36" stroke="#fbe3d8" strokeWidth="1.5" strokeLinejoin="round" />
-          </svg>
-        ) : (
-          <span className="font-display text-[0.68rem] leading-none tracking-tight text-[#6e3330] [text-shadow:0_1px_0_rgb(255_255_255/0.7)] sm:text-[0.78rem]">
-            {face.ticker}
-          </span>
-        )}
-      </span>
-    </span>
+    </ZapyCoin>
   );
 }
 

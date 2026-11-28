@@ -2,6 +2,7 @@ import { generateKeyPairSigner, isAddress } from "@solana/kit";
 import { notFound, redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { ZapyLogo, ZapyMark } from "@/components/brand";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Badge, buttonStyles, GlassCard } from "@/components/ui";
 import { formatUnits, USDC_DECIMALS } from "@/lib/money";
 import { DEMO_INVOICE_ID, demoSetupProblem, getPaymentRequest } from "@/lib/payments";
@@ -38,9 +39,12 @@ export default async function PayPage({ params, searchParams }: PageProps<"/pay/
     <div className="flex min-h-full flex-col">
       <header className="glass relative mx-2 mt-2 flex items-center justify-between gap-3 rounded-card px-4 py-3 md:mx-4 md:mt-4 md:px-6">
         <ZapyLogo tagline="Secure payment" />
-        <Badge tone="warning">
-          Devnet demo{payment.simulatedRate ? " · simulated rate" : ""}
-        </Badge>
+        <div className="flex items-center gap-2">
+          <Badge tone="warning">
+            Devnet demo{payment.simulatedRate ? " · simulated rate" : ""}
+          </Badge>
+          <ThemeToggle />
+        </div>
       </header>
 
       <main className="mx-auto grid w-full max-w-5xl flex-1 items-start gap-4 p-4 md:grid-cols-2 md:gap-6 md:p-8">
@@ -104,7 +108,10 @@ export default async function PayPage({ params, searchParams }: PageProps<"/pay/
 function DemoSetupNeeded({ problem }: { problem: string }) {
   return (
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-4 p-6">
-      <ZapyLogo tagline="Secure payment" />
+      <div className="flex items-center justify-between gap-3">
+        <ZapyLogo tagline="Secure payment" />
+        <ThemeToggle />
+      </div>
       <GlassCard as="section" className="flex flex-col gap-3">
         <h1 className="text-2xl font-bold">The demo payment is not set up yet</h1>
         <p className="text-fg-muted">{problem}</p>
