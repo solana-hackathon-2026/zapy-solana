@@ -34,10 +34,10 @@ used are test tokens with no value.
 | Database | Supabase, [account isolation checked](supabase/README.md#account-isolation) |
 | Panel home | Signed in: invoice totals by status and recorded payments from the database. The public demo shows a demo invoice |
 | Phone login (Vonage Verify) | [Live](app/api/auth/README.md): a real text message with a code signs in |
-| Settings: wallets and tax share | Screen and server built; linking from a wallet app not verified here |
+| Settings: wallets and tax share | Screen and server built; payout and tax wallets linked with Phantom by signing a message, then used to receive a devnet payment |
 | Clients | List and new client, saved in the database. No screens to edit or delete yet |
 | Invoices | [List, new and detail](lib/invoices/README.md) save to the database; the detail shows the payment link or the transaction. The public demo uses sample data |
-| Payments for real invoices | [Quote, charge and record at `/pay/<id>`](lib/checkout/README.md). A stored invoice has been paid on devnet |
+| Payments for real invoices | [Quote, charge and record at `/pay/<id>`](lib/checkout/README.md). [A stored invoice has been paid on devnet](#a-stored-invoice-end-to-end) from the published site |
 | Tax folder | Sample data: [Spain, US and France scenarios](#tax-folder-scenarios), CSV export for the accountant |
 | ElevenLabs voice messages | Message preview in 6 languages. Live audio only runs locally ([details](#voice-messages-elevenlabs)). Sending is simulated |
 | Exchange rate | [Real invoices use Coinbase's EUR/USDC rate](lib/fx/index.ts), saved with each quote. If it cannot be read, a labelled simulated rate (1.10) is used. The demo always uses the simulated rate |
@@ -72,6 +72,15 @@ payout wallet and tax wallet in one signature, then saves a receipt account on c
 | App result | The payment page marked the invoice as paid after verifying the balances on chain |
 | Double payment blocked | A second attempt on the same payment link was rejected, because its receipt already exists |
 | Cost | About 0.0016 test SOL in fees and receipt rent |
+
+### A stored invoice, end to end
+
+| What | Evidence |
+|---|---|
+| Payment of a stored invoice from the published site | [Transaction](https://explorer.solana.com/tx/5kU58yNdD3YFVAoX3HScqBUYEt5iPUbykNYT3jEd4D1RGp3zJbXG98x4RinnsmFA24jxDbi6df5T8m5duNCYSzP9?cluster=devnet), 29 Nov 2026 around 00:52 Madrid time |
+| Invoice and rate | 5.00 EUR, quoted at 5.466273 test USDC with Coinbase's rate (1 EUR = 1.09325461 USDC) |
+| What happened in that one signature | `pay_invoice` sent 4.373019 USDC to the payout wallet and 1.093254 to the tax wallet, with the memo `zapy:<invoice id>` |
+| App result | The payment was stored as confirmed, the invoice became paid, and a second attempt was refused |
 
 **Security checks**
 
