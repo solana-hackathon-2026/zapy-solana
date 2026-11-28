@@ -9,6 +9,14 @@ export async function findPayments(expected: ExpectedPayment) {
   const found = await rpc
     .getSignaturesForAddress(expected.reference as Address, { commitment: "confirmed", limit: 20 })
     .send();
+  if (found.length === 0) return [];
+
+  // A real reference is a throwaway address that never holds an account. A wallet, token
+  // account or mint does, and its history would pass off other payments as this one.
+  const { value: account } = await rpc
+    .getAccountInfo(expected.reference as Address, { commitment: "confirmed", encoding: "base64" })
+    .send();
+  if (account !== null) return [];
 
   const payments = [];
   for (const entry of found) {
