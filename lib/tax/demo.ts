@@ -12,6 +12,9 @@ const PAYMENTS = [
   { paidAt: "2026-11-12", invoice: "INV-2026-012", client: "Café Rosa", country: "PT", eurCents: 32_550n },
   { paidAt: "2026-11-03", invoice: "INV-2026-011", client: "Atelier Mistral", country: "FR", eurCents: 210_000n },
   { paidAt: "2026-10-24", invoice: "INV-2026-010", client: "Lumen Studio", country: "ES", eurCents: 64_000n },
+  { paidAt: "2026-09-30", invoice: "INV-2026-009", client: "Nordlicht GmbH", country: "DE", eurCents: 150_000n },
+  { paidAt: "2026-08-14", invoice: "INV-2026-008", client: "Café Rosa", country: "PT", eurCents: 48_000n },
+  { paidAt: "2026-07-02", invoice: "INV-2026-007", client: "Atelier Mistral", country: "FR", eurCents: 95_000n },
 ] as const;
 
 export type TaxPayment = TaxRow & { invoice: string; taxUnits: bigint; mainUnits: bigint };
