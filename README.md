@@ -15,9 +15,10 @@ Test deployment: https://zapy-three.vercel.app/pay/demo
 | Integer money and payment split | Implemented, unit tested |
 | Transaction request, QR page, on-chain verification | Demo invoice only. Paid on devnet with Solflare; [Phantom iOS fails](https://github.com/solana-hackathon-2026/zapy-solana/issues/36) |
 | Database schema | Applied to the hosted Supabase project, [account isolation checked](supabase/README.md#account-isolation) |
-| Login, clients, invoices, tax folder | Not built |
+| Phone login | [Built](app/api/auth/README.md), tried locally with the simulated code; no real text message yet |
+| Clients, invoices, tax folder | Not built |
 | Exchange rate | Simulated fixed rate |
-| Vonage | [Credentials and simulated mode](lib/vonage/README.md), no live calls yet |
+| Vonage | [Verify codes, live and simulated](lib/vonage/README.md); delivery untested |
 | Firecrawl, ElevenLabs | Not built |
 
 ## Run locally
@@ -31,6 +32,10 @@ npm run dev
 ```
 
 Set `DEMO_PAYOUT_WALLET` and `DEMO_TAX_WALLET`, then open `/pay/demo`.
+
+The panel (`/dashboard` and the other sections) requires a sign-in at `/login`. It needs the
+Supabase variables, `AUTH_SECRET` and a way to send codes, see
+[app/api/auth/README.md](app/api/auth/README.md).
 
 ### Testing with a phone
 
@@ -54,6 +59,10 @@ npx vercel@latest deploy --prod
 ```
 
 The production environment needs `APP_URL`, `DEMO_PAYOUT_WALLET` and `DEMO_TAX_WALLET`.
+
+Sign-in also needs the three Supabase variables, `AUTH_SECRET` and the two Vonage credentials.
+Without them the panel stays closed. With the Vonage credentials, any visitor can cause text
+messages to be sent, within the [send limits](app/api/auth/README.md#limits).
 
 ## Checks
 

@@ -7,8 +7,14 @@ Phone verification and messages. `index.ts` is the single entry point and runs o
 | Part | State |
 |---|---|
 | Credentials, token signing, mode detection | Implemented, unit tested |
-| Phone verification | Simulated only. Live calls are not built |
+| Phone verification | Live and simulated, unit tested with a stubbed network. No real message sent |
 | Messages, SIM Swap | Not built |
+
+## Verify
+
+Live mode uses [Verify v2](https://developer.vonage.com/en/api/verify.v2): one SMS step, a 6 digit
+code, 300 seconds, brand `Zapy`. No sender ID is set, so Vonage uses the brand. `live.ts` never
+passes response bodies on, because they can repeat the phone number.
 
 ## Modes
 
@@ -63,4 +69,5 @@ To confirm before the first real SMS:
   from 2026-09-15. The effect on Verify messages to `+34` numbers is not confirmed.
 - The price of a verification to Spain.
 
-Messages sent in live mode spend the balance.
+Messages sent in live mode spend the balance. With both credentials in `.env.local`, requesting a
+code on `/login` is live: leave them empty to work with the simulated code.
