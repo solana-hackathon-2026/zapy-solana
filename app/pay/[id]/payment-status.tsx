@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
-type Status = { status: "pending" | "paid" | "review"; signature?: string };
+import { type ReactNode, useEffect, useState } from "react";
+import type { PaymentSummary } from "@/lib/solana/verify";
 
 const labels = {
   pending: "Waiting for payment...",
@@ -10,8 +9,15 @@ const labels = {
   review: "Payment received, needs review",
 };
 
-export default function PaymentStatus({ reference }: { reference: string }) {
-  const [state, setState] = useState<Status>({ status: "pending" });
+type Props = {
+  reference: string;
+  initial: PaymentSummary;
+  /** The ways to pay. Shown only while nothing has been received. */
+  children: ReactNode;
+};
+
+export default function PaymentStatus({ reference, initial, children }: Props) {
+  const [state, setState] = useState<PaymentSummary>(initial);
 
   useEffect(() => {
     if (state.status === "paid") return;
@@ -34,18 +40,24 @@ export default function PaymentStatus({ reference }: { reference: string }) {
   }, [reference, state.status]);
 
   return (
-    <div role="status" className="font-medium">
-      <p>{labels[state.status]}</p>
-      {state.signature && (
-        <a
-          className="text-sm underline"
-          href={`https://explorer.solana.com/tx/${state.signature}?cluster=devnet`}
-          target="_blank"
-          rel="noreferrer"
-        >
-          View transaction
-        </a>
-      )}
-    </div>
+    <>
+      {state.status === "pending" && children}
+      <div role="status" className="font-medium">
+        <p>{labels[state.status]}</p>
+        {state.status !== "pending" && (
+          <>
+            <p className="text-sm text-fg-muted">Do not pay again.</p>
+            <a
+              className="text-sm underline"
+              href={`https://explorer.solana.com/tx/${state.signature}?cluster=devnet`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              View transaction
+            </a>
+          </>
+        )}
+      </div>
+    </>
   );
 }

@@ -74,6 +74,10 @@ npm run dev
 
 Set `DEMO_PAYOUT_WALLET` and `DEMO_TAX_WALLET`, then open `/pay/demo`.
 
+Once money arrives for a payment link, the page hides the QR code and the server refuses to
+prepare another transaction. Two payments started before either is confirmed can still both go
+through, and opening `/pay/demo` again without `?ref=` starts a new demo payment.
+
 The panel (`/dashboard` and the other sections) requires a sign-in at `/login`. It needs the
 Supabase variables, `AUTH_SECRET` and a way to send codes, see
 [app/api/auth/README.md](app/api/auth/README.md).

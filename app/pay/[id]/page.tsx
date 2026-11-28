@@ -6,6 +6,8 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Badge, buttonStyles, GlassCard } from "@/components/ui";
 import { formatUnits, USDC_DECIMALS } from "@/lib/money";
 import { DEMO_INVOICE_ID, demoSetupProblem, getPaymentRequest } from "@/lib/payments";
+import { findPayments } from "@/lib/solana/find";
+import { summarizePayments, type PaymentSummary } from "@/lib/solana/verify";
 import { getBaseUrl } from "@/lib/url";
 import PaymentStatus from "./payment-status";
 
@@ -28,6 +30,14 @@ export default async function PayPage({ params, searchParams }: PageProps<"/pay/
   }
   const payment = await getPaymentRequest(id, ref);
   if (!payment) notFound();
+
+  let initial: PaymentSummary = { status: "pending" };
+  try {
+    initial = summarizePayments(await findPayments(payment));
+  } catch (cause) {
+    // The page still loads: the payment route checks again before preparing a transaction.
+    console.error("Could not check earlier payments", cause);
+  }
 
   const api = new URL(`/api/pay/${encodeURIComponent(id)}?ref=${ref}`, await getBaseUrl());
   // Links with query parameters must be URL-encoded (Solana Pay spec).
@@ -77,23 +87,24 @@ export default async function PayPage({ params, searchParams }: PageProps<"/pay/
           </div>
         </GlassCard>
 
-        <GlassCard as="section" aria-labelledby="pay-title" className="flex flex-col items-center gap-4 text-center">
-          <h2 id="pay-title" className="text-2xl font-bold">
-            Pay in seconds
-          </h2>
-          <div className="relative rounded-card bg-white p-3 shadow-xl">
-            {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
-            <img src={qr} alt="Solana Pay QR code" width={240} height={240} className="rounded-lg" />
-            <ZapyMark className="absolute top-1/2 left-1/2 size-12 -translate-x-1/2 -translate-y-1/2 ring-4 ring-white" />
-          </div>
-          <p className="text-fg-muted">Scan with your phone&apos;s wallet</p>
-          <a href={link} className={buttonStyles({ size: "lg", className: "w-full" })}>
-            Open in wallet app
-          </a>
-          {api.protocol !== "https:" && (
-            <p className="text-sm text-danger">Wallets need a public HTTPS URL to use this QR code.</p>
-          )}
-          <PaymentStatus reference={ref} />
+        <GlassCard as="section" aria-label="Payment" className="flex flex-col items-center gap-4 text-center">
+          <PaymentStatus reference={ref} initial={initial}>
+            <h2 className="text-2xl font-bold">
+              Pay in seconds
+            </h2>
+            <div className="relative rounded-card bg-white p-3 shadow-xl">
+              {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
+              <img src={qr} alt="Solana Pay QR code" width={240} height={240} className="rounded-lg" />
+              <ZapyMark className="absolute top-1/2 left-1/2 size-12 -translate-x-1/2 -translate-y-1/2 ring-4 ring-white" />
+            </div>
+            <p className="text-fg-muted">Scan with your phone&apos;s wallet</p>
+            <a href={link} className={buttonStyles({ size: "lg", className: "w-full" })}>
+              Open in wallet app
+            </a>
+            {api.protocol !== "https:" && (
+              <p className="text-sm text-danger">Wallets need a public HTTPS URL to use this QR code.</p>
+            )}
+          </PaymentStatus>
           <p className="text-xs text-fg-muted">
             Settled on Solana. The network fee is usually under $0.01. If this freelancer has never been
             paid in USDC before, the payment also opens their USDC accounts, a one-off deposit of about
