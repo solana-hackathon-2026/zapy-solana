@@ -48,3 +48,7 @@ next-env.d.ts
 
 # keep the template
 !.env.example
+
+# Rust / Anchor
+/target
+Cargo.lock

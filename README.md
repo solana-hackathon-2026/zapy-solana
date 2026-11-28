@@ -12,6 +12,7 @@ Test deployment: https://zapy-three.vercel.app/pay/demo
 
 | Area | State |
 |---|---|
+| Solana program (Rust, Anchor) | [Deployed on devnet](#solana-program): splits a USDC payment between payout and tax wallets and saves a receipt |
 | Integer money and payment split | Implemented, unit tested |
 | Transaction request, QR page, on-chain verification | Demo invoice only. Paid on devnet with Solflare; [Phantom iOS fails](https://github.com/solana-hackathon-2026/zapy-solana/issues/36) |
 | Database schema | Applied to the hosted Supabase project, [account isolation checked](supabase/README.md#account-isolation) |
@@ -22,6 +23,45 @@ Test deployment: https://zapy-three.vercel.app/pay/demo
 | ElevenLabs voice messages | Preview page, live or simulated (see below) |
 | Vonage | [Verify codes, live and simulated](lib/vonage/README.md); Messages not built |
 | Firecrawl | Not built |
+
+## Solana program
+
+Program ID (devnet): `BZBgXsi8woRijDmjVzYXGNHCWpkeMkLLh8tpwNXXaroA`
+([Solana Explorer](https://explorer.solana.com/address/BZBgXsi8woRijDmjVzYXGNHCWpkeMkLLh8tpwNXXaroA?cluster=devnet))
+
+Code: [`programs/zapy/src/lib.rs`](programs/zapy/src/lib.rs), written in Rust with Anchor during the
+hackathon and deployed from Solana Playground. Owner: Michella ([@Michella-stack](https://github.com/Michella-stack)).
+
+`pay_invoice(invoice_id, amount, tax_bps)` moves devnet USDC from the client to the freelancer's
+payout wallet and tax wallet in one signature, then saves a receipt account on chain and emits an
+`InvoicePaid` event.
+
+**Security checks**
+
+- Only devnet USDC (`4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`) is accepted.
+- The payer must sign, and pays only from a token account they own.
+- Money can only land in token accounts owned by the given payout and tax wallets.
+- The payout and tax wallets must be different.
+- The amount must be above zero, the tax share is at most 50%, and the invoice id is 1 to 32 characters.
+- Integer math with overflow checks; the tax is rounded down and the rest goes to the payout wallet.
+- One receipt per invoice and payout wallet (a PDA seeded with both), so the same invoice cannot be
+  paid twice.
+- The app never asks for private keys or seed phrases.
+
+**How to call the program from the app** (`lib/solana/zapy-program.ts`)
+
+- `buildProgramPaymentTransaction({ payer, payoutWallet, taxWallet, invoiceId, amountUnits, taxBps, reference, lifetime })`
+  has the same shape as `buildPaymentTransaction` in `lib/solana/build.ts`, so the transaction request
+  in `app/api/pay/[id]/route.ts` can switch to it. It creates the destination USDC accounts if needed,
+  calls `pay_invoice`, and appends `reference` so `findReference` still finds the payment.
+- `getPayInvoiceInstruction(...)` gives the bare instruction, `findReceiptAddress(payoutWallet, invoiceId)`
+  the receipt account (it exists once the invoice is paid), and `splitOnChain(amount, taxBps)` the
+  split the program will make.
+- Not wired into the pages yet. Before switching, check that `lib/solana/verify.ts` accepts the
+  program's inner transfers, and try one payment on devnet.
+
+Build locally (optional): `anchor build` with Anchor 0.30.1, or open the file in
+[Solana Playground](https://beta.solpg.io).
 
 ## Voice messages (ElevenLabs)
 
