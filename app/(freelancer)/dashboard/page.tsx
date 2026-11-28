@@ -1,5 +1,5 @@
 import QRCode from "qrcode";
-import { FloatingChip, ZapyCoin, ZapyMark } from "@/components/brand";
+import { ZapyMark } from "@/components/brand";
 import { PageHeader } from "@/components/layout";
 import { Badge, ButtonLink, GlassCard } from "@/components/ui";
 import { demoInvoiceAmounts, DEMO_LABEL } from "@/lib/payments";
@@ -7,6 +7,7 @@ import { cx } from "@/lib/ui/cx";
 import { formatAmount } from "@/lib/ui/format-amount";
 import { getBaseUrl } from "@/lib/url";
 import { CopyLink } from "./copy-link";
+import { HeroScene } from "./hero-scene";
 
 // Until invoices (#8) exist, Home shows the devnet demo invoice: the same amounts as /pay/demo.
 // The status steps are example data and say so.
@@ -28,7 +29,7 @@ export default async function Page() {
     <>
       <PageHeader title="Home" actions={<ButtonLink href="/invoices">+ New invoice</ButtonLink>} />
 
-      {/* Hero: floating glass chips and a 3D coin over soft color. */}
+      {/* Hero: compact amounts beside the animated currency coin. */}
       <GlassCard as="section" aria-labelledby="hero-title" className="grid gap-6 overflow-hidden md:grid-cols-2">
         <div className="flex flex-col justify-center gap-2">
           <h2 id="hero-title" className="text-3xl font-bold">
@@ -38,20 +39,7 @@ export default async function Page() {
             Send a link, your client pays in USDC on Solana, and your tax share is set aside in the same payment.
           </p>
         </div>
-        <div aria-hidden="true" className="relative min-h-52 sm:min-h-56">
-          {/* Soft color circle behind the objects, like a spotlight. */}
-          <div className="absolute top-1/2 left-1/2 size-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,var(--blob-violet),var(--blob-cyan)_55%,transparent_72%)] opacity-70" />
-          <FloatingChip className="top-3 left-0 [--tilt:-6deg]" title="Received" detail={formatAmount(demo.totalUnits, "USDC")} />
-          <FloatingChip
-            className="top-26 left-6 [--tilt:-3deg] [animation-delay:-2s] sm:left-12"
-            title="Tax set aside"
-            detail={formatAmount(demo.taxUnits, "USDC")}
-            tax
-          />
-          <div className="absolute right-0 bottom-2 animate-[float_6s_ease-in-out_infinite] [--tilt:12deg] [animation-delay:-3s] md:right-4">
-            <ZapyCoin className="size-16 sm:size-24" />
-          </div>
-        </div>
+        <HeroScene received={formatAmount(demo.totalUnits, "USDC")} tax={formatAmount(demo.taxUnits, "USDC")} />
       </GlassCard>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
