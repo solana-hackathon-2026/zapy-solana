@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cx, unless } from "@/lib/ui/cx";
 
 /*
@@ -59,39 +59,34 @@ export function ZapyLogo({ tagline, className, ...props }: ZapyLogoProps) {
 }
 
 /**
- * A chrome Zapy coin for hero areas: polished silver with warm orange and turquoise
- * reflections, a ridged rim and a raised orange bolt. Pure CSS gradients. Decorative only.
+ * A rose gold coin: a ridged rim and a polished face, pure CSS gradients. It shows the Zapy
+ * bolt, or `children` when given, such as a currency ticker. Decorative only.
  */
-export function ZapyCoin({ className }: { className?: string }) {
+export function ZapyCoin({ className, children }: { className?: string; children?: ReactNode }) {
   return (
     <span
       aria-hidden="true"
       className={cx(
-        "relative inline-flex shrink-0 items-center justify-center rounded-full",
+        "relative inline-grid shrink-0 place-items-center rounded-full",
         unless(className, "size-", "size-24"),
-        // Ridged chrome edge: thin light and dark stripes around the rim.
-        "bg-[repeating-conic-gradient(from_0deg,#f4f7f9_0deg_5deg,#9aa6b0_5deg_10deg)]",
-        "shadow-[0_16px_36px_-12px_rgb(40_50_60/0.45),inset_0_-5px_8px_rgb(40_50_60/0.35)]",
+        "bg-[repeating-conic-gradient(from_0deg,#f6d3c4_0deg_5deg,#b8776c_5deg_10deg)]",
+        "shadow-[0_10px_24px_-10px_rgb(90_40_40/0.55),inset_0_-3px_6px_rgb(90_40_40/0.35)]",
         className,
       )}
     >
-      {/* Face: polished metal (conic sweep) with colored reflections and a white highlight. */}
       <span
         className={cx(
-          "absolute inset-[9%] rounded-full",
-          "bg-[radial-gradient(circle_at_28%_22%,rgb(255_255_255/0.95),transparent_32%),radial-gradient(circle_at_82%_80%,rgb(110_225_210/0.55),transparent_45%),radial-gradient(circle_at_18%_85%,rgb(255_150_60/0.45),transparent_40%),radial-gradient(circle_at_80%_22%,rgb(255_110_180/0.4),transparent_38%),conic-gradient(from_210deg,#f7f9fb,#aab5be,#ffffff,#8d99a4,#eef2f5,#b7c1c9,#f7f9fb)]",
-          "shadow-[inset_0_2px_3px_rgb(255_255_255/0.9),inset_0_-4px_8px_rgb(40_50_60/0.3)]",
+          "absolute inset-[9%] grid place-items-center rounded-full",
+          "bg-[radial-gradient(circle_at_30%_22%,rgb(255_255_255/0.9),transparent_34%),conic-gradient(from_210deg,#f9d9cb,#d99a8a,#fbe3d8,#c47f73,#f4cbbb,#e0a594,#f9d9cb)]",
+          "shadow-[inset_0_2px_3px_rgb(255_255_255/0.85),inset_0_-3px_6px_rgb(90_40_40/0.3)]",
         )}
-      />
-      <svg viewBox="0 0 64 64" className="relative size-[50%] drop-shadow-[0_1px_0_rgb(255_255_255/0.9)]">
-        <defs>
-          <linearGradient id="zapy-coin-bolt" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#ffb347" />
-            <stop offset="1" stopColor="#ff4f98" />
-          </linearGradient>
-        </defs>
-        <path d={BOLT_PATH} fill="url(#zapy-coin-bolt)" stroke="#5a2a00" strokeWidth="1.5" strokeLinejoin="round" />
-      </svg>
+      >
+        {children ?? (
+          <svg viewBox="0 0 64 64" className="size-[58%]">
+            <path d={BOLT_PATH} fill="#7a3b36" stroke="#fbe3d8" strokeWidth="1.5" strokeLinejoin="round" />
+          </svg>
+        )}
+      </span>
     </span>
   );
 }

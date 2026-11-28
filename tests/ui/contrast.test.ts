@@ -8,7 +8,7 @@ type Rgb = [number, number, number];
 type Rgba = [number, number, number, number];
 
 const css = readFileSync(new URL("../../styles/tokens.css", import.meta.url), "utf8");
-const [darkCss, lightCss] = css.split("@theme")[0].split("@media (prefers-color-scheme: light)");
+const [darkCss, lightCss] = css.split("@theme")[0].split(':root[data-theme="light"]');
 
 function declarations(block: string) {
   return Object.fromEntries(
