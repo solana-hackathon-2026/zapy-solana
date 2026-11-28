@@ -42,6 +42,15 @@ describe("payment page of a stored invoice", () => {
     await expect(open(ref)).rejects.toThrow(`REDIRECT /pay/${INVOICE_ID}?ref=${quote().reference}`);
   });
 
+  it("labels the rate only when the quote used the simulated one", async () => {
+    use(fakeStore(invoice(), [current()]));
+    expect(await open(quote().reference)).toContain("simulated rate");
+    use(fakeStore(invoice(), [{ ...current(), rateSource: "coinbase" }]));
+    const real = await open(quote().reference);
+    expect(real).toContain("WAYS TO PAY");
+    expect(real).not.toContain("simulated rate");
+  });
+
   it("offers a new amount once the quote expired", async () => {
     use(fakeStore(invoice(), [quote({ expiresAt: new Date(0) })]));
     const html = await open(quote().reference);

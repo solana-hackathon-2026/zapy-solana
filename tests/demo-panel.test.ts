@@ -14,6 +14,7 @@ const FORBIDDEN = [
   /^lib\/dashboard\/(data|store)\./,
   /^lib\/vonage\/(index|live|verification)\./,
   /^lib\/elevenlabs\/index\./,
+  /^lib\/fx\/index\./,
   /\/actions\./,
   /^app\/api\//,
 ];

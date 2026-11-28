@@ -3,6 +3,9 @@ import { getQuote, isCurrent, readyWallets } from "@/lib/checkout/quote";
 import { fakeStore, invoice, NOW, PAYOUT, quote } from "./fake-store";
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/fx", () => ({
+  getRate: async () => ({ rateE8: 110_000_000n, source: "fixed-demo-rate", simulated: true }),
+}));
 
 const wallets = readyWallets(invoice())!;
 

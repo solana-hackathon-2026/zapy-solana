@@ -40,7 +40,7 @@ used are test tokens with no value.
 | Payments for real invoices | [Quote, charge and record at `/pay/<id>`](lib/checkout/README.md). A stored invoice has been paid on devnet |
 | Tax folder | Sample data: [Spain, US and France scenarios](#tax-folder-scenarios), CSV export for the accountant |
 | ElevenLabs voice messages | Message preview in 6 languages. Live audio only runs locally ([details](#voice-messages-elevenlabs)). Sending is simulated |
-| Exchange rate | Simulated fixed rate |
+| Exchange rate | [Real invoices use Coinbase's EUR/USDC rate](lib/fx/index.ts), saved with each quote. If it cannot be read, a labelled simulated rate (1.10) is used. The demo always uses the simulated rate |
 | Vonage Messages and SIM Swap, Firecrawl | Not built, out of scope for now |
 
 ## Built during the hackathon
