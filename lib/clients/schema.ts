@@ -26,7 +26,8 @@ const tooLong = (max: number) => `Use ${max} characters or fewer.`;
 function optional<T extends z.ZodType<string, string>>(schema: T) {
   return z.preprocess(
     (value) => (value === undefined || value === null || (typeof value === "string" && !value.trim()) ? null : value),
-    z.union([z.null(), z.string().trim().pipe(schema)], { error: "Enter text." }),
+    // Not a union: that would replace the field's own message with a generic one.
+    z.string({ error: "Enter text." }).trim().pipe(schema).nullable(),
   );
 }
 
@@ -60,7 +61,7 @@ export const clientSchema = z.object({
     z.string().transform((value, context) => {
       const phone = normalizePhone(value);
       if (phone) return phone;
-      context.addIssue({ code: "custom", message: "Use the international format, such as +34600000000." });
+      context.addIssue({ code: "custom", message: "Enter a valid phone number, such as 600 000 000, and check the country code." });
       return z.NEVER;
     }),
   ),

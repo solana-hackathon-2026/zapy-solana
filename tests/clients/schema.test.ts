@@ -72,6 +72,18 @@ describe("validateClient", () => {
     expect(Object.keys(result.ok ? {} : result.errors)).toEqual([field]);
   });
 
+  it.each([
+    ["phone", "600000000", /valid phone number/],
+    ["email", "client@", /valid email/],
+    ["website", "localhost", /web address/],
+    ["vatId", "<script>", /letters, numbers/],
+    ["legalName", "x".repeat(201), /200 characters/],
+    ["legalName", 5, /Enter text/],
+  ])("explains what is wrong with %s = %o", (field, value, message) => {
+    const result = validateClient({ ...minimal, [field]: value });
+    expect(result.ok ? "" : result.errors[field as "phone"]).toMatch(message);
+  });
+
   it.each([null, undefined, "text", 3])("reports the required fields for %o", (input) => {
     const result = validateClient(input);
     expect(result.ok ? {} : result.errors).toEqual({ name: "Enter the client's name.", country: "Choose a country." });
