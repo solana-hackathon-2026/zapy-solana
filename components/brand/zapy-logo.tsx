@@ -10,7 +10,7 @@ import { cx } from "@/lib/ui/cx";
 /** The lightning bolt, on a 64x64 grid. */
 export const BOLT_PATH = "M36 8 16 36h13l-3 20 22-30H34z";
 
-/** Just the bolt. It takes the current text color, Zapy pink by default. */
+/** Just the bolt. It takes the current text color, Zapy orange by default. */
 export function ZapyBolt({ className }: { className?: string }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 64 64" className={cx("size-7 shrink-0 text-brand-to", className)}>
@@ -19,7 +19,7 @@ export function ZapyBolt({ className }: { className?: string }) {
   );
 }
 
-/** App-icon style: a dark bolt on a pink tile. Used in the middle of the payment QR code. */
+/** App-icon style: a dark bolt on an orange tile. Used in the middle of the payment QR code. */
 export function ZapyMark({ className }: { className?: string }) {
   return (
     <span
@@ -57,25 +57,37 @@ export function ZapyLogo({ tagline, className, ...props }: ZapyLogoProps) {
 }
 
 /**
- * A chunky 3D-looking Zapy coin for hero areas: ridged pink rim, glossy face, raised bolt.
- * Pure CSS gradients, no image file. Decorative only.
+ * A chrome Zapy coin for hero areas: polished silver with warm orange and turquoise
+ * reflections, a ridged rim and a raised orange bolt. Pure CSS gradients. Decorative only.
  */
 export function ZapyCoin({ className }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
       className={cx(
-        "relative inline-flex size-28 shrink-0 items-center justify-center rounded-full",
-        // Ridged edge: thin repeating stripes around the rim.
-        "bg-[repeating-conic-gradient(from_0deg,#ff2e9a_0deg_6deg,#ff74c0_6deg_12deg)]",
-        "shadow-[0_18px_40px_-12px_rgb(176_8_96/0.55),inset_0_-6px_10px_rgb(120_0_60/0.35)]",
+        "relative inline-flex size-24 shrink-0 items-center justify-center rounded-full",
+        // Ridged chrome edge: thin light and dark stripes around the rim.
+        "bg-[repeating-conic-gradient(from_0deg,#f4f7f9_0deg_5deg,#9aa6b0_5deg_10deg)]",
+        "shadow-[0_16px_36px_-12px_rgb(40_50_60/0.45),inset_0_-5px_8px_rgb(40_50_60/0.35)]",
         className,
       )}
     >
-      {/* Face: glossy gradient with a light spot top-left. */}
-      <span className="absolute inset-[9%] rounded-full bg-[radial-gradient(circle_at_30%_25%,#ffd3ec,#ff74c0_45%,#ff2e9a_80%)] shadow-[inset_0_2px_3px_rgb(255_255_255/0.8),inset_0_-4px_8px_rgb(150_0_75/0.35)]" />
-      <svg viewBox="0 0 64 64" className="relative size-[52%] drop-shadow-[0_2px_0_rgb(255_255_255/0.6)]">
-        <path d={BOLT_PATH} fill="#1f1838" />
+      {/* Face: polished metal (conic sweep) with colored reflections and a white highlight. */}
+      <span
+        className={cx(
+          "absolute inset-[9%] rounded-full",
+          "bg-[radial-gradient(circle_at_28%_22%,rgb(255_255_255/0.95),transparent_32%),radial-gradient(circle_at_82%_80%,rgb(110_225_210/0.55),transparent_45%),radial-gradient(circle_at_18%_85%,rgb(255_150_60/0.45),transparent_40%),conic-gradient(from_210deg,#f7f9fb,#aab5be,#ffffff,#8d99a4,#eef2f5,#b7c1c9,#f7f9fb)]",
+          "shadow-[inset_0_2px_3px_rgb(255_255_255/0.9),inset_0_-4px_8px_rgb(40_50_60/0.3)]",
+        )}
+      />
+      <svg viewBox="0 0 64 64" className="relative size-[50%] drop-shadow-[0_1px_0_rgb(255_255_255/0.9)]">
+        <defs>
+          <linearGradient id="zapy-coin-bolt" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#ffb347" />
+            <stop offset="1" stopColor="#ff6a00" />
+          </linearGradient>
+        </defs>
+        <path d={BOLT_PATH} fill="url(#zapy-coin-bolt)" stroke="#5a2a00" strokeWidth="1.5" strokeLinejoin="round" />
       </svg>
     </span>
   );

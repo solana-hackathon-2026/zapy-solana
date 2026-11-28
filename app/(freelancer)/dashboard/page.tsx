@@ -45,7 +45,7 @@ export default async function Page() {
             tax
           />
           <div className="absolute right-0 bottom-2 animate-[float_6s_ease-in-out_infinite] [--tilt:12deg] [animation-delay:-3s] md:right-4">
-            <ZapyCoin className="size-20 sm:size-28" />
+            <ZapyCoin className="size-16 sm:size-24" />
           </div>
         </div>
       </GlassCard>
