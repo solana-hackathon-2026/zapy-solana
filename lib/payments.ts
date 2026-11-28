@@ -63,6 +63,9 @@ export async function getPaymentRequest(
   const taxWallet = process.env.DEMO_TAX_WALLET ?? "";
   if (invoiceId !== DEMO_INVOICE_ID || !reference || !isAddress(reference)) return null;
   if (!isAddress(payoutWallet) || !isAddress(taxWallet) || payoutWallet === taxWallet) return null;
+  // A wallet is in every payment's transaction, so as a reference it would show one as this one.
+  // A wallet without SOL holds no account, so findPayments alone does not catch it.
+  if (reference === payoutWallet || reference === taxWallet) return null;
 
   return { invoiceId, label: DEMO_LABEL, reference, payoutWallet, taxWallet, ...(await demoInvoiceAmounts()) };
 }
