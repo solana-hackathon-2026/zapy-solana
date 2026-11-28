@@ -15,7 +15,10 @@ const base =
   "disabled:hover:brightness-100";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-linear-to-b from-accent-from to-accent-to text-on-accent",
+  // The inset white line and soft drop shadow give the button a glossy, raised look.
+  primary:
+    "bg-linear-to-b from-accent-from to-accent-to text-on-accent " +
+    "shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_8px_20px_-8px_var(--glass-shadow)]",
   secondary: "border border-control-line bg-control text-fg enabled:hover:bg-hover",
   ghost: "text-fg hover:bg-hover",
   danger: "bg-danger text-on-danger",

@@ -21,7 +21,7 @@ export function Alert({ tone = "info", title, className, children, ...props }: A
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={cx("glass flex gap-3 rounded-control p-4", className)}
+      className={cx("glass relative flex gap-3 rounded-control p-4", className)}
       {...props}
     >
       <span aria-hidden="true" className={cx("font-bold", color)}>
