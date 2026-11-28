@@ -26,3 +26,15 @@ describe("SmsNotice", () => {
     expect(render("misconfigured")).toContain("not set up correctly");
   });
 });
+
+describe("SmsNotice, compact", () => {
+  const compact = (status: SmsStatus) => renderToStaticMarkup(createElement(SmsNotice, { status, compact: true }));
+
+  it("fits in brackets in the title bar and keeps the full sentence for screen readers", () => {
+    const html = compact("unavailable");
+    expect(html).toContain("(Text messages simulated)");
+    expect(html).toContain("phone verification is turned off");
+    expect(compact("misconfigured")).toContain("(Text messages not set up)");
+    expect(compact("live")).toBe("");
+  });
+});

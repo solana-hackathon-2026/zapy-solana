@@ -2,12 +2,18 @@
 @import "../styles/tokens.css";
 
 @layer base {
-  /* Sidebar width; PanelNav sets data-nav="collapsed" for the icon rail. */
+  /*
+   * Room the page leaves for the sidebar. With a mouse the sidebar is a rail that opens over the
+   * page on hover, so the page only makes room for the rail. Touch screens keep it open.
+   */
   :root {
+    --nav-rail: 5rem;
     --nav-width: var(--spacing-sidebar);
   }
-  :root[data-nav="collapsed"] {
-    --nav-width: 5rem;
+  @media (hover: hover) and (pointer: fine) {
+    :root {
+      --nav-width: var(--nav-rail);
+    }
   }
 
   html {
