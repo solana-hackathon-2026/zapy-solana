@@ -1,0 +1,29 @@
+import "server-only";
+import { signature as toSignature, type Address } from "@solana/kit";
+import { getDevnetRpc } from "./rpc";
+import { verifyPayment, type ChainTransaction, type ExpectedPayment } from "./verify";
+
+/** Looks up every transaction carrying the reference and verifies each one. */
+export async function findPayments(expected: ExpectedPayment) {
+  const rpc = await getDevnetRpc();
+  const found = await rpc
+    .getSignaturesForAddress(expected.reference as Address, { commitment: "confirmed", limit: 20 })
+    .send();
+
+  const payments = [];
+  for (const entry of found) {
+    const tx = await rpc
+      .getTransaction(toSignature(entry.signature), {
+        commitment: "confirmed",
+        encoding: "jsonParsed",
+        maxSupportedTransactionVersion: 0,
+      })
+      .send();
+    if (!tx) continue;
+    payments.push({
+      signature: entry.signature as string,
+      result: verifyPayment(tx as unknown as ChainTransaction, expected),
+    });
+  }
+  return payments;
+}
