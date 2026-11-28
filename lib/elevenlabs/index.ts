@@ -9,9 +9,9 @@ import { DEFAULT_VOICE_ID, TONES, type Tone } from "./voices";
 export type SimulatedReason = "no_key" | "production";
 
 /**
- * The preview route has no login yet, and live audio spends ElevenLabs credits, so a
- * production build (Vercel, or `npm run build` + `npm start`) never calls ElevenLabs,
- * even with a key. Remove this check once the route requires login.
+ * Live audio spends ElevenLabs credits, so a production build (Vercel, or `npm run build` +
+ * `npm start`) never calls ElevenLabs, even with a key. The preview route requires a session,
+ * but anyone with a phone can get one: set a spend limit before removing this check (#15).
  */
 export function simulatedReason(): SimulatedReason | null {
   if (process.env.NODE_ENV === "production" || process.env.VERCEL) return "production";

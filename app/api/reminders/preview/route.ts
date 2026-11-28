@@ -1,12 +1,13 @@
 import { z } from "zod";
+import { getFreelancerId } from "@/lib/auth/session";
 import { generateVoiceNote, VoiceError } from "@/lib/elevenlabs";
 import { ALL_REASONS, isReasonOf, KIND_KEYS, LANGUAGES, messageText } from "@/lib/elevenlabs/reminder";
 import { MAX_SPEED, MIN_SPEED, TONE_KEYS, VOICE_IDS } from "@/lib/elevenlabs/voices";
 
 // Builds a voice message preview (reminder, correction or claim). It never sends anything: the freelancer reviews it first.
 // The sentences are written in advance, but client name, your name and invoice number are short
-// free text that gets spoken. That is why live audio is off in production until login exists
-// (see simulatedReason in lib/elevenlabs). TODO: require login, then allow live mode again.
+// free text that gets spoken, so the route requires a session. Live audio is still off in
+// production (see simulatedReason in lib/elevenlabs): nothing limits how much one account spends.
 const Body = z.object({
   clientName: z.string().trim().min(1).max(60),
   freelancerName: z.string().trim().min(1).max(60),
@@ -24,6 +25,10 @@ const Body = z.object({
 }).refine((body) => isReasonOf(body.kind, body.reason), { path: ["reason"] });
 
 export async function POST(request: Request) {
+  if (!(await getFreelancerId())) {
+    return Response.json({ code: "UNAUTHENTICATED" }, { status: 401 });
+  }
+
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return Response.json({ code: "INVALID_INPUT" }, { status: 400 });
