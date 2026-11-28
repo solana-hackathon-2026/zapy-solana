@@ -16,10 +16,20 @@ describe("navItems", () => {
       "Home",
       "Invoices",
       "Clients",
-      "Voice",
+      "Reminders",
       "Taxes",
       "Settings",
     ]);
     expect(navItems.filter((item) => item.tone === "tax").map((item) => item.href)).toEqual(["/taxes"]);
+  });
+});
+
+describe("reminders sub tabs", () => {
+  it("has a new message page and a message inbox", () => {
+    const reminders = navItems.find((item) => item.href === "/reminders");
+    expect(reminders?.children?.map((child) => [child.href, child.label])).toEqual([
+      ["/reminders", "New message"],
+      ["/reminders/inbox", "Message inbox"],
+    ]);
   });
 });

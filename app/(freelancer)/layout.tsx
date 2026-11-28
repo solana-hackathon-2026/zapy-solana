@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { ZapyLogo } from "@/components/brand";
 import { PanelNav, SmsNotice } from "@/components/layout";
 import { buttonStyles } from "@/components/ui";
 import { smsStatus } from "@/lib/vonage";

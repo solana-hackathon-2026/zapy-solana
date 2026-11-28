@@ -4,8 +4,9 @@ import { ALL_REASONS, isReasonOf, KIND_KEYS, LANGUAGES, messageText } from "@/li
 import { MAX_SPEED, MIN_SPEED, TONE_KEYS, VOICE_IDS } from "@/lib/elevenlabs/voices";
 
 // Builds a voice message preview (reminder, correction or claim). It never sends anything: the freelancer reviews it first.
-// The words are built on the server from short fields, so nobody can make us read any text.
-// TODO: require login once auth exists, because live mode spends ElevenLabs credits.
+// The sentences are written in advance, but client name, your name and invoice number are short
+// free text that gets spoken. That is why live audio is off in production until login exists
+// (see simulatedReason in lib/elevenlabs). TODO: require login, then allow live mode again.
 const Body = z.object({
   clientName: z.string().trim().min(1).max(60),
   freelancerName: z.string().trim().min(1).max(60),
@@ -39,7 +40,12 @@ export async function POST(request: Request) {
     console.error("Voice note failed", cause);
     // Only the HTTP status and ElevenLabs' short reason go to the page, never the key.
     const httpStatus = cause instanceof VoiceError ? cause.httpStatus : null;
-    const reason = cause instanceof VoiceError ? cause.reason : "network_error";
+    const reason =
+      cause instanceof VoiceError
+        ? cause.reason
+        : cause instanceof Error && cause.name === "TimeoutError"
+          ? "timeout"
+          : "network_error";
     return Response.json({ code: "VOICE_UNAVAILABLE", httpStatus, reason, text }, { status: 502 });
   }
 }

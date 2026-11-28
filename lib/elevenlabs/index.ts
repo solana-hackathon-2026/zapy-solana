@@ -4,7 +4,24 @@ import { DEFAULT_VOICE_ID, TONES, type Tone } from "./voices";
 
 // Single entry point for reminder voice notes.
 // Without ELEVENLABS_API_KEY it runs in simulated mode and returns no audio.
-export const mode = () => integrationMode("ELEVENLABS_API_KEY");
+
+/** Why there is no live audio, or null when ElevenLabs is called. */
+export type SimulatedReason = "no_key" | "production";
+
+/**
+ * The preview route has no login yet, and live audio spends ElevenLabs credits, so a
+ * production build (Vercel, or `npm run build` + `npm start`) never calls ElevenLabs,
+ * even with a key. Remove this check once the route requires login.
+ */
+export function simulatedReason(): SimulatedReason | null {
+  if (process.env.NODE_ENV === "production" || process.env.VERCEL) return "production";
+  return integrationMode("ELEVENLABS_API_KEY") === "live" ? null : "no_key";
+}
+
+export const mode = () => (simulatedReason() ? "simulated" : "live");
+
+/** ElevenLabs normally answers in 2 to 5 seconds. */
+const TIMEOUT_MS = 20_000;
 
 // This model speaks many languages and detects the language from the text.
 const MODEL_ID = "eleven_multilingual_v2";
@@ -33,10 +50,11 @@ export type VoiceOptions = { voiceId: string; tone: Tone; speed: number };
 
 export type VoiceNote =
   | { mode: "live"; audioBase64: string; usedDefaultVoice: boolean }
-  | { mode: "simulated"; audioBase64: null };
+  | { mode: "simulated"; audioBase64: null; simulatedReason: SimulatedReason };
 
 export async function generateVoiceNote(text: string, options: VoiceOptions): Promise<VoiceNote> {
-  if (mode() === "simulated") return { mode: "simulated", audioBase64: null };
+  const reason = simulatedReason();
+  if (reason) return { mode: "simulated", audioBase64: null, simulatedReason: reason };
   try {
     return { mode: "live", audioBase64: await speak(text, options), usedDefaultVoice: false };
   } catch (cause) {
@@ -65,6 +83,7 @@ async function speak(text: string, options: VoiceOptions): Promise<string> {
         model_id: MODEL_ID,
         voice_settings: { stability, similarity_boost, style, speed: options.speed },
       }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     },
   );
   if (!response.ok) {

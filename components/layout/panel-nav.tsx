@@ -76,7 +76,8 @@ export function PanelNav() {
             <li key={item.href} className="min-w-0 flex-1 md:flex-none">
               <Link
                 href={item.href}
-                aria-current={active ? "page" : undefined}
+                // With sub pages, the sub link marks the exact page.
+                aria-current={active ? (item.children ? "true" : "page") : undefined}
                 title={collapsed ? item.label : undefined}
                 onClick={() => setFlash(item.href)}
                 onAnimationEnd={() => setFlash(null)}
@@ -94,6 +95,28 @@ export function PanelNav() {
                 <NavIcon name={item.icon} />
                 <span className={cx(collapsed && "md:sr-only")}>{item.label}</span>
               </Link>
+              {/* Sub pages: wide screens with the full sidebar only. Phones get tabs on the page. */}
+              {item.children && !collapsed && (
+                <ul className="mt-1 ml-6 hidden flex-col gap-1 border-l border-line pl-3 md:flex">
+                  {item.children.map((child) => {
+                    const current = pathname === child.href;
+                    return (
+                      <li key={child.href}>
+                        <Link
+                          href={child.href}
+                          aria-current={current ? "page" : undefined}
+                          className={cx(
+                            "flex min-h-touch items-center rounded-control px-3 text-sm",
+                            current ? "bg-hover font-semibold text-fg" : "text-fg-muted hover:bg-hover",
+                          )}
+                        >
+                          {child.label}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </li>
           );
         })}

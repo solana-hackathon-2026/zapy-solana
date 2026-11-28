@@ -76,7 +76,7 @@ export function ZapyCoin({ className }: { className?: string }) {
       <span
         className={cx(
           "absolute inset-[9%] rounded-full",
-          "bg-[radial-gradient(circle_at_28%_22%,rgb(255_255_255/0.95),transparent_32%),radial-gradient(circle_at_82%_80%,rgb(110_225_210/0.55),transparent_45%),radial-gradient(circle_at_18%_85%,rgb(255_150_60/0.45),transparent_40%),conic-gradient(from_210deg,#f7f9fb,#aab5be,#ffffff,#8d99a4,#eef2f5,#b7c1c9,#f7f9fb)]",
+          "bg-[radial-gradient(circle_at_28%_22%,rgb(255_255_255/0.95),transparent_32%),radial-gradient(circle_at_82%_80%,rgb(110_225_210/0.55),transparent_45%),radial-gradient(circle_at_18%_85%,rgb(255_150_60/0.45),transparent_40%),radial-gradient(circle_at_80%_22%,rgb(255_110_180/0.4),transparent_38%),conic-gradient(from_210deg,#f7f9fb,#aab5be,#ffffff,#8d99a4,#eef2f5,#b7c1c9,#f7f9fb)]",
           "shadow-[inset_0_2px_3px_rgb(255_255_255/0.9),inset_0_-4px_8px_rgb(40_50_60/0.3)]",
         )}
       />
@@ -84,7 +84,7 @@ export function ZapyCoin({ className }: { className?: string }) {
         <defs>
           <linearGradient id="zapy-coin-bolt" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#ffb347" />
-            <stop offset="1" stopColor="#ff6a00" />
+            <stop offset="1" stopColor="#ff4f98" />
           </linearGradient>
         </defs>
         <path d={BOLT_PATH} fill="url(#zapy-coin-bolt)" stroke="#5a2a00" strokeWidth="1.5" strokeLinejoin="round" />

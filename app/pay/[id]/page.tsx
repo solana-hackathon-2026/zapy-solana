@@ -1,17 +1,26 @@
-import { generateKeyPairSigner } from "@solana/kit";
+import { generateKeyPairSigner, isAddress } from "@solana/kit";
 import { notFound, redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { ZapyLogo, ZapyMark } from "@/components/brand";
 import { Badge, buttonStyles, GlassCard } from "@/components/ui";
 import { formatUnits, USDC_DECIMALS } from "@/lib/money";
-import { getPaymentRequest } from "@/lib/payments";
+import { DEMO_INVOICE_ID, demoSetupProblem, getPaymentRequest } from "@/lib/payments";
 import { getBaseUrl } from "@/lib/url";
 import PaymentStatus from "./payment-status";
 
 export default async function PayPage({ params, searchParams }: PageProps<"/pay/[id]">) {
   const { id } = await params;
   const { ref } = await searchParams;
-  if (typeof ref !== "string") {
+  if (id === DEMO_INVOICE_ID) {
+    // The demo never shows a bare 404: a missing setting gets a clear message instead.
+    const problem = demoSetupProblem();
+    if (problem) {
+      console.warn(`Demo pay page: ${problem}`);
+      return <DemoSetupNeeded problem={problem} />;
+    }
+  }
+  if (typeof ref !== "string" || !isAddress(ref)) {
+    // No reference yet, or a broken one in the URL: start a fresh one.
     // Only the address is used; the generated private key is discarded.
     const { address } = await generateKeyPairSigner();
     redirect(`/pay/${encodeURIComponent(id)}?ref=${address}`);
@@ -85,5 +94,20 @@ export default async function PayPage({ params, searchParams }: PageProps<"/pay/
         </GlassCard>
       </main>
     </div>
+  );
+}
+
+function DemoSetupNeeded({ problem }: { problem: string }) {
+  return (
+    <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-4 p-6">
+      <ZapyLogo tagline="Secure payment" />
+      <GlassCard as="section" className="flex flex-col gap-3">
+        <h1 className="text-2xl font-bold">The demo payment is not set up yet</h1>
+        <p className="text-fg-muted">{problem}</p>
+        <p className="text-sm text-fg-muted">
+          Add two different devnet wallet addresses to <code>.env.local</code>, then restart <code>npm run dev</code>.
+        </p>
+      </GlassCard>
+    </main>
   );
 }

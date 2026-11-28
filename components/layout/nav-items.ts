@@ -5,13 +5,25 @@ export type NavItem = {
   label: string;
   icon: NavIconName;
   tone?: "tax";
+  /** Sub pages, shown under the item in the sidebar and as tabs on the page. */
+  children?: NavSubItem[];
 };
+
+export type NavSubItem = { href: `/${string}`; label: string };
 
 export const navItems: NavItem[] = [
   { href: "/dashboard", label: "Home", icon: "home" },
   { href: "/invoices", label: "Invoices", icon: "invoices" },
   { href: "/clients", label: "Clients", icon: "clients" },
-  { href: "/reminders", label: "Voice", icon: "reminders" },
+  {
+    href: "/reminders",
+    label: "Reminders",
+    icon: "reminders",
+    children: [
+      { href: "/reminders", label: "New message" },
+      { href: "/reminders/inbox", label: "Message inbox" },
+    ],
+  },
   { href: "/taxes", label: "Taxes", icon: "taxes", tone: "tax" },
   { href: "/settings", label: "Settings", icon: "settings" },
 ];

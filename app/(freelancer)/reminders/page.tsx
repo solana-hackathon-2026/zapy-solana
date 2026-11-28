@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PageHeader } from "@/components/layout";
 import { Alert, Badge, Button, GlassCard, Select, TextField } from "@/components/ui";
 import { MESSAGE_KINDS, type MessageKind } from "@/lib/elevenlabs/reminder";
@@ -13,6 +13,7 @@ type Preview = {
   mode: "live" | "simulated";
   audioBase64: string | null;
   usedDefaultVoice?: boolean;
+  simulatedReason?: "no_key" | "production";
 };
 
 const LANGUAGE_OPTIONS = [
@@ -70,6 +71,7 @@ function voiceErrorMessage(httpStatus: number | null, reason: string): string {
     system_busy: "ElevenLabs is busy. Wait a few seconds and try again.",
     detected_unusual_activity: "ElevenLabs blocked the request for unusual activity. Check your account email.",
     network_error: "Could not reach ElevenLabs. Check your internet connection.",
+    timeout: "ElevenLabs took too long to answer. Try again in a moment.",
   };
   const fallback =
     httpStatus === 401
@@ -80,130 +82,296 @@ function voiceErrorMessage(httpStatus: number | null, reason: string): string {
   return `${why[reason] ?? fallback} (${httpStatus ?? "no answer"}: ${reason})`;
 }
 
-// The last form and preview stay in this browser tab, so they are still here
+// The last form, step and preview stay in this browser tab, so they are still here
 // after you visit another page of the panel and come back.
 const STORAGE_KEY = "zapy:voice-message";
+/** The server gives up on ElevenLabs after 20 seconds; the page waits a little longer. */
+const TIMEOUT_MS = 25_000;
+
+type Form = typeof DEMO;
+
+const STEPS = ["kind", "reason", "details", "voice", "preview"] as const;
+
+const languageLabel = (code: string) => LANGUAGE_OPTIONS.find((o) => o.value === code)?.label ?? code;
+const voiceLabel = (id: string) => VOICE_OPTIONS.find((o) => o.value === id)?.label.split(" (")[0] ?? id;
+const toneLabel = (key: string) => TONE_OPTIONS.find((o) => o.value === key)?.label ?? key;
+const dateLabel = (iso: string) =>
+  iso ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(new Date(`${iso}T12:00:00`)) : "";
+
+function detailsProblem(form: Form): string | null {
+  if (!form.clientName.trim() || !form.freelancerName.trim() || !form.invoiceNumber.trim()) return "Fill in every field.";
+  if (!(Number(form.amount) > 0)) return "The amount must be more than 0.";
+  if (!form.dueDate) return "Pick a due date.";
+  return null;
+}
 
 export default function Page() {
-  const [form, setForm] = useState(DEMO);
+  const [form, setForm] = useState<Form>(DEMO);
   const [preview, setPreview] = useState<Preview | null>(null);
+  // The open step, and the furthest step reached. Steps before it are done and fold into one line.
+  const [step, setStep] = useState(0);
+  const [furthest, setFurthest] = useState(0);
+  const [approved, setApproved] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  // The running preview request, so a change to the form can cancel it.
+  const requestRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- restore once after the first render
+      /* eslint-disable react-hooks/set-state-in-effect -- restore once after the first render */
       if (saved?.form) setForm({ ...DEMO, ...saved.form });
       if (saved?.preview) setPreview(saved.preview);
+      if (typeof saved?.step === "number") setStep(saved.step);
+      if (typeof saved?.furthest === "number") setFurthest(saved.furthest);
+      /* eslint-enable react-hooks/set-state-in-effect */
     } catch {}
   }, []);
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ form, preview }));
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ form, preview, step, furthest }));
     } catch {
       // Storage full or blocked: the page still works, it just forgets on navigation.
     }
-  }, [form, preview]);
-  const [approved, setApproved] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  }, [form, preview, step, furthest]);
 
-  const set = (key: keyof typeof DEMO) => (e: { target: { value: string } }) =>
-    setForm({ ...form, [key]: e.target.value });
-  const pickKind = (kind: MessageKind) =>
-    setForm({ ...form, kind, reason: MESSAGE_KINDS[kind][MESSAGE_KINDS[kind].length - 1] });
+  // A change to the form, or leaving the page, cancels a running request.
+  useEffect(() => () => requestRef.current?.abort(), [form]);
+
+  /** Every change to the message throws away the old preview and its approval. */
+  function update(patch: Partial<Form>) {
+    setForm((current) => ({ ...current, ...patch }));
+    setPreview(null);
+    setApproved(false);
+    setSent(false);
+    setError("");
+    setLoading(false);
+  }
+  const set = (key: keyof Form) => (e: { target: { value: string } }) => update({ [key]: e.target.value });
+
+  /** Closes this step and opens the next one, or jumps back to where you were before editing. */
+  function next(from: number) {
+    const target = Math.max(from + 1, furthest);
+    setStep(target);
+    setFurthest(target);
+  }
+  const edit = (index: number) => setStep(index);
+
+  const pickKind = (kind: MessageKind) => {
+    if (kind !== form.kind) update({ kind, reason: MESSAGE_KINDS[kind][MESSAGE_KINDS[kind].length - 1] });
+    next(0);
+  };
+  const pickReason = (reason: string) => {
+    if (reason !== form.reason) update({ reason });
+    next(1);
+  };
   const reasonOptions = MESSAGE_KINDS[form.kind].map((value) => ({ value, label: REASON_LABELS[value] }));
+  const problem = detailsProblem(form);
 
   async function generate() {
+    requestRef.current?.abort();
+    const controller = new AbortController();
+    requestRef.current = controller;
+    const timer = setTimeout(() => controller.abort("timeout"), TIMEOUT_MS);
     setLoading(true);
     setError("");
     setPreview(null);
     setApproved(false);
     setSent(false);
-    const response = await fetch("/api/reminders/preview", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...form,
-        amountEurCents: Math.round(Number(form.amount) * 100),
-        speed: Number(form.speed),
-      }),
-    });
-    const data = await response.json();
-    setLoading(false);
-    if (!response.ok) {
-      setError(data.code === "VOICE_UNAVAILABLE" ? voiceErrorMessage(data.httpStatus, data.reason) : "Check the fields.");
-      return;
+    try {
+      const response = await fetch("/api/reminders/preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...form,
+          amountEurCents: Math.round(Number(form.amount) * 100),
+          speed: Number(form.speed),
+        }),
+        signal: controller.signal,
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data) {
+        setError(
+          data?.code === "VOICE_UNAVAILABLE"
+            ? voiceErrorMessage(data.httpStatus, data.reason)
+            : data?.code === "INVALID_INPUT"
+              ? "Some fields are not valid. Open the earlier steps and check them."
+              : `The server could not build the message (${response.status}). See the Terminal running npm run dev.`,
+        );
+        return;
+      }
+      setPreview(data);
+      setFurthest(STEPS.length);
+      setStep(STEPS.length); // every step folds away, the message stays
+    } catch {
+      if (controller.signal.reason === "timeout") {
+        setError("No answer after 25 seconds. Check your connection and try again.");
+      } else if (!controller.signal.aborted) {
+        setError("Could not reach Zapy. Is npm run dev still running?");
+      }
+      // Aborted because the form changed: nothing to show.
+    } finally {
+      clearTimeout(timer);
+      if (requestRef.current === controller) {
+        requestRef.current = null;
+        setLoading(false);
+      }
     }
-    setPreview(data);
   }
+
+  const summaries = [
+    KINDS[form.kind].label,
+    REASON_LABELS[form.reason],
+    `${form.clientName} · ${form.invoiceNumber} · €${Number(form.amount || 0).toFixed(2)} · due ${dateLabel(form.dueDate)}`,
+    `${languageLabel(form.language)} · ${voiceLabel(form.voiceId)} · ${toneLabel(form.tone)} · ${Number(form.speed).toFixed(2)}×`,
+    preview ? "Message ready" : "",
+  ];
 
   return (
     <>
       <PageHeader
-        title="Voice messages"
-        description="Tell a client about a payment in their own language, as a short voice note. You read the translation and listen before anything is sent."
+        title="New voice message"
+        description="Tell a client about a payment in their own language. Go step by step; you read the translation and listen before anything is sent."
       />
 
-      <GlassCard as="section" className="flex flex-col gap-3">
-        <p className="text-sm font-medium">What is this message about?</p>
-        <div role="radiogroup" aria-label="Message type" className="grid gap-2 sm:grid-cols-3">
-          {(Object.keys(KINDS) as MessageKind[]).map((kind) => (
-            <button
-              key={kind}
-              type="button"
-              role="radio"
-              aria-checked={form.kind === kind}
-              onClick={() => pickKind(kind)}
-              className={cx(
-                "glass flex min-h-touch flex-col items-start gap-1 rounded-control border p-3 text-left transition",
-                form.kind === kind ? "border-accent font-semibold" : "border-transparent hover:bg-hover",
-              )}
-            >
-              {KINDS[kind].label}
-              <span className="text-xs font-normal text-fg-muted">{KINDS[kind].help}</span>
-            </button>
-          ))}
-        </div>
-      </GlassCard>
+      <GlassCard as="section" aria-label="Steps" className="p-3 md:p-4">
+        <ol className="flex flex-col">
+          <Step
+            index={0}
+            title="What is it about?"
+            open={step === 0}
+            done={furthest > 0}
+            summary={summaries[0]}
+            onEdit={edit}
+          >
+            <div role="radiogroup" aria-label="Message type" className="grid gap-2 sm:grid-cols-3">
+              {(Object.keys(KINDS) as MessageKind[]).map((kind) => (
+                <button
+                  key={kind}
+                  type="button"
+                  role="radio"
+                  aria-checked={form.kind === kind}
+                  onClick={() => pickKind(kind)}
+                  className={cx(
+                    "glass relative flex min-h-touch flex-col items-start gap-0.5 rounded-control border px-3 py-2 text-left text-sm transition",
+                    form.kind === kind ? "border-accent font-semibold" : "border-transparent hover:bg-hover",
+                  )}
+                >
+                  {KINDS[kind].label}
+                  <span className="text-xs font-normal text-fg-muted">{KINDS[kind].help}</span>
+                </button>
+              ))}
+            </div>
+          </Step>
 
-      <GlassCard as="section" className="grid gap-4 md:grid-cols-2">
-        <Select label="Reason" options={reasonOptions} value={form.reason} onChange={set("reason")} className="md:col-span-2" />
-        <TextField label="Client" value={form.clientName} onChange={set("clientName")} />
-        <TextField label="Your name" value={form.freelancerName} onChange={set("freelancerName")} />
-        <TextField label="Invoice number" value={form.invoiceNumber} onChange={set("invoiceNumber")} />
-        <TextField label="Amount" type="number" step="0.01" suffix="EUR" value={form.amount} onChange={set("amount")} />
-        <TextField label="Due date" type="date" value={form.dueDate} onChange={set("dueDate")} />
-        <Select label="Client language" options={LANGUAGE_OPTIONS} value={form.language} onChange={set("language")} />
-        <Select label="Your language" options={LANGUAGE_OPTIONS} value={form.ownLanguage} onChange={set("ownLanguage")} />
-        <Select label="Voice" options={VOICE_OPTIONS} value={form.voiceId} onChange={set("voiceId")} />
-        <Select label="Tone" options={TONE_OPTIONS} value={form.tone} onChange={set("tone")} />
-        <label className="flex flex-col gap-2 md:col-span-2">
-          <span className="text-sm font-medium">Speed: {Number(form.speed).toFixed(2)}×</span>
-          <input
-            type="range"
-            min={MIN_SPEED}
-            max={MAX_SPEED}
-            step="0.05"
-            value={form.speed}
-            onChange={set("speed")}
-          />
-        </label>
-        <div className="md:col-span-2">
-          <Button onClick={generate} loading={loading}>
-            {loading ? "Generating..." : "Generate preview"}
-          </Button>
-        </div>
-      </GlassCard>
+          <Step index={1} title="Reason" open={step === 1} done={furthest > 1} summary={summaries[1]} onEdit={edit}>
+            <div role="radiogroup" aria-label="Reason" className="flex flex-wrap gap-2">
+              {reasonOptions.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={form.reason === option.value}
+                  onClick={() => pickReason(option.value)}
+                  className={cx(
+                    "relative min-h-touch rounded-full border px-4 text-sm transition",
+                    form.reason === option.value
+                      ? "glass-raised border-accent font-semibold"
+                      : "border-control-line bg-control hover:bg-hover",
+                  )}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </Step>
 
-      {error && <Alert tone="error">{error}</Alert>}
+          <Step
+            index={2}
+            title="Invoice details"
+            open={step === 2}
+            done={furthest > 2}
+            summary={summaries[2]}
+            onEdit={edit}
+          >
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <TextField label="Client" value={form.clientName} onChange={set("clientName")} />
+              <TextField label="Your name" value={form.freelancerName} onChange={set("freelancerName")} />
+              <TextField label="Invoice number" value={form.invoiceNumber} onChange={set("invoiceNumber")} />
+              <TextField label="Amount" type="number" step="0.01" suffix="EUR" value={form.amount} onChange={set("amount")} />
+              <TextField label="Due date" type="date" value={form.dueDate} onChange={set("dueDate")} />
+            </div>
+            <StepFooter onNext={() => next(2)} disabledReason={problem} />
+          </Step>
+
+          <Step
+            index={3}
+            title="Language and voice"
+            open={step === 3}
+            done={furthest > 3}
+            summary={summaries[3]}
+            onEdit={edit}
+          >
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <Select label="Client language" options={LANGUAGE_OPTIONS} value={form.language} onChange={set("language")} />
+              <Select label="Your language" options={LANGUAGE_OPTIONS} value={form.ownLanguage} onChange={set("ownLanguage")} />
+              <Select label="Voice" options={VOICE_OPTIONS} value={form.voiceId} onChange={set("voiceId")} />
+              <Select label="Tone" options={TONE_OPTIONS} value={form.tone} onChange={set("tone")} />
+              <label className="flex flex-col gap-1 sm:col-span-2">
+                <span className="text-sm font-medium">Speed: {Number(form.speed).toFixed(2)}×</span>
+                <input
+                  type="range"
+                  min={MIN_SPEED}
+                  max={MAX_SPEED}
+                  step="0.05"
+                  value={form.speed}
+                  onChange={set("speed")}
+                  className="min-h-touch"
+                />
+              </label>
+            </div>
+            <StepFooter onNext={() => next(3)} />
+          </Step>
+
+          <Step
+            index={4}
+            title="Create the message"
+            open={step === 4}
+            done={furthest > 4 && !!preview}
+            summary={summaries[4]}
+            onEdit={edit}
+            last
+          >
+            <p className="text-sm text-fg-muted">
+              Zapy writes it in {languageLabel(form.language)}
+              {form.ownLanguage !== form.language && <>, with a copy in {languageLabel(form.ownLanguage)} for you</>}, and
+              ElevenLabs reads it aloud. Nothing is sent yet.
+            </p>
+            {error && <Alert tone="error">{error}</Alert>}
+            <div>
+              <Button onClick={generate} loading={loading}>
+                {loading ? "Generating..." : "Generate preview"}
+              </Button>
+            </div>
+          </Step>
+        </ol>
+      </GlassCard>
 
       {preview && (
-        <GlassCard as="section" className="flex flex-col gap-4">
-          <div>
+        <GlassCard as="section" aria-labelledby="final-title" className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="final-title" className="text-xl font-semibold">
+              Your message to {form.clientName}
+            </h2>
             {preview.mode === "simulated" ? (
-              <Badge tone="warning">Simulated: no ElevenLabs key, no audio</Badge>
+              <Badge tone="warning">
+                {preview.simulatedReason === "production"
+                  ? "Simulated: live audio is off online until login exists"
+                  : "Simulated: no ElevenLabs key, no audio"}
+              </Badge>
             ) : (
               <Badge tone="success">Live: ElevenLabs voice</Badge>
             )}
@@ -215,7 +383,7 @@ export default function Page() {
           )}
           <div className="flex flex-col gap-1">
             <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">What the client hears</p>
-            <p className="italic">“{preview.text}”</p>
+            <p className="text-lg italic">“{preview.text}”</p>
           </div>
           {preview.translation && (
             <div className="flex flex-col gap-1">
@@ -243,5 +411,102 @@ export default function Page() {
         </GlassCard>
       )}
     </>
+  );
+}
+
+/**
+ * One step of the guide. The open step shows its fields; a finished step folds into
+ * one line with what you chose and an Edit button. The fold is animated with grid rows.
+ */
+function Step({
+  index,
+  title,
+  open,
+  done,
+  summary,
+  onEdit,
+  last = false,
+  children,
+}: {
+  index: number;
+  title: string;
+  open: boolean;
+  done: boolean;
+  summary: string;
+  onEdit: (index: number) => void;
+  last?: boolean;
+  children: ReactNode;
+}) {
+  const titleId = `step-${index}-title`;
+  return (
+    <li aria-current={open ? "step" : undefined} className="relative flex gap-3">
+      {/* The number, and the line down to the next step. */}
+      <div className="flex flex-col items-center">
+        <span
+          aria-hidden="true"
+          className={cx(
+            "grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold transition",
+            done && !open
+              ? "bg-linear-to-br from-brand-from to-brand-to text-[#07070c] shadow-[inset_0_1px_0_rgb(255_255_255/0.6)]"
+              : open
+                ? "glass-raised border border-accent text-fg"
+                : "border-2 border-dashed border-control-line text-fg-muted",
+          )}
+        >
+          {done && !open ? (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="size-4">
+              <path d="M5 12l5 5 9-10" />
+            </svg>
+          ) : (
+            index + 1
+          )}
+        </span>
+        {!last && <span aria-hidden="true" className="my-1 w-0.5 flex-1 rounded-full bg-line" />}
+      </div>
+
+      <div className={cx("flex min-w-0 flex-1 flex-col", !last && "pb-3")}>
+        <div className="flex min-h-8 items-center gap-3">
+          <h2 id={titleId} className={cx("text-sm font-semibold", !open && !done && "text-fg-muted")}>
+            {title}
+            {done && !open && <span className="sr-only"> (done)</span>}
+          </h2>
+          {done && !open && (
+            <>
+              <span className="min-w-0 flex-1 truncate text-sm text-fg-muted">{summary}</span>
+              <button
+                type="button"
+                onClick={() => onEdit(index)}
+                aria-describedby={titleId}
+                className="min-h-touch shrink-0 rounded-button px-3 text-sm font-semibold text-accent hover:bg-hover"
+              >
+                Edit
+              </button>
+            </>
+          )}
+        </div>
+        <div
+          className={cx(
+            "grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
+            open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+          )}
+        >
+          {/* `inert` keeps the folded fields out of the tab order and away from screen readers. */}
+          <div inert={!open} className="min-h-0 overflow-hidden">
+            <div className="flex flex-col gap-3 px-1 pt-2 pb-1">{children}</div>
+          </div>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function StepFooter({ onNext, disabledReason = null }: { onNext: () => void; disabledReason?: string | null }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button size="md" onClick={onNext} disabled={!!disabledReason}>
+        Continue
+      </Button>
+      {disabledReason && <p className="text-sm text-danger">{disabledReason}</p>}
+    </div>
   );
 }
