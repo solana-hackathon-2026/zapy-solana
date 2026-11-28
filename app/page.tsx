@@ -34,8 +34,8 @@ const FEATURES: Feature[] = [
   {
     id: "panel",
     title: ["Your", "panel"],
-    text: "Invoices and voice reminders in one place. For now it shows example data, nothing is saved and there is no login.",
-    link: { href: "/dashboard", label: "dashboard" },
+    text: "Sign in with a code sent to your phone to see invoices and voice reminders. Invoices still show example data and are not saved.",
+    link: { href: "/login", label: "log in to the panel" },
     cards: [
       { id: "invoices", title: ["Invoices", "with status"], tone: "violet" },
       { id: "new", title: ["A form for", "new invoices"], tone: "mint" },

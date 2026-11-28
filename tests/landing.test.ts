@@ -12,8 +12,8 @@ describe("landing page", () => {
     expect(html).toContain("Never use real funds");
   });
 
-  it("links to the demo invoice and the panel", () => {
+  it("links to the demo invoice and the login", () => {
     expect(html).toContain('href="/pay/demo"');
-    expect(html).toContain('href="/dashboard"');
+    expect(html).toContain('href="/login"');
   });
 });

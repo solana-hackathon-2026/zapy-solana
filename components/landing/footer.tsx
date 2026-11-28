@@ -6,12 +6,13 @@ const COLUMNS = [
     title: "Try it",
     links: [
       { href: "/pay/demo", label: "Demo payment" },
-      { href: "/dashboard", label: "Dashboard" },
+      { href: "/login", label: "Log in" },
     ],
   },
   {
-    title: "Panel",
+    title: "Panel (sign in)",
     links: [
+      { href: "/dashboard", label: "Dashboard" },
       { href: "/invoices", label: "Invoices" },
       { href: "/reminders", label: "Reminders" },
     ],

@@ -3,7 +3,7 @@ import { Reveal } from "./reveal";
 
 const BLOCKS = [
   { title: "See a payment split itself", href: "/pay/demo", label: "Open the demo invoice", variant: "primary" },
-  { title: "Look around the panel", href: "/dashboard", label: "Open the dashboard", variant: "secondary" },
+  { title: "Open your panel", href: "/login", label: "Log in with your phone", variant: "secondary" },
 ] as const;
 
 export function Cta() {

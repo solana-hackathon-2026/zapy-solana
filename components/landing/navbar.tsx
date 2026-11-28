@@ -6,10 +6,9 @@ const LINKS = [
   { href: "#payments", label: "Payments" },
   { href: "#taxes", label: "Taxes" },
   { href: "#panel", label: "Panel" },
-  { href: "/dashboard", label: "Dashboard" },
 ];
 
-/** Fixed at the top: logo, menu in a pill (from tablets up) and the main button. */
+/** Fixed at the top: logo, menu in a pill (from tablets up), log in and the main button. */
 export function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-30 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 p-3 md:px-6">
@@ -27,7 +26,14 @@ export function Navbar() {
           </a>
         ))}
       </nav>
-      <PillLink href="/pay/demo">Try the demo</PillLink>
+      <div className="flex gap-2">
+        <PillLink href="/login" variant="secondary" className="px-4!">
+          Log in
+        </PillLink>
+        <PillLink href="/pay/demo" className="px-4!">
+          Try the demo
+        </PillLink>
+      </div>
     </header>
   );
 }
