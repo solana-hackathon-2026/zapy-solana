@@ -1,14 +1,14 @@
 import { connection } from "next/server";
 import { ZapyLogo } from "@/components/brand";
-import { PanelNav, SmsNotice, ThemeToggle } from "@/components/layout";
+import { PanelNav, SmsStatusProvider, ThemeToggle, UserAvatar } from "@/components/layout";
 import { buttonStyles } from "@/components/ui";
 import { requireFreelancer } from "@/lib/auth/session";
 import { smsStatus } from "@/lib/vonage";
 
-/** Reads the environment on each request, not once at build time. */
-async function CurrentSmsNotice() {
+/** Reads the text message status on each request (not once at build time) for the page title bars. */
+async function WithSmsStatus({ children }: { children: React.ReactNode }) {
   await connection();
-  return <SmsNotice status={smsStatus()} />;
+  return <SmsStatusProvider status={smsStatus()}>{children}</SmsStatusProvider>;
 }
 
 export default async function FreelancerLayout({ children }: { children: React.ReactNode }) {
@@ -28,10 +28,13 @@ export default async function FreelancerLayout({ children }: { children: React.R
       {/* Phones: the logo sits in a small glass bar at the top (the sidebar shows it from md up). */}
       <header className="glass sticky top-2 z-10 mx-2 mt-2 flex items-center justify-between rounded-card px-4 py-2 md:hidden">
         <ZapyLogo />
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <UserAvatar small />
+        </div>
       </header>
       <PanelNav />
-      <div className="pb-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+var(--spacing)*4)] md:pb-0 md:pl-[calc(var(--nav-width)+var(--spacing)*4)] md:transition-[padding] md:duration-300">
+      <div className="pb-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+var(--spacing)*4)] md:pb-0 md:pl-[calc(var(--nav-width)+var(--spacing)*4)]">
         <main
           id="main"
           tabIndex={-1}
@@ -41,8 +44,7 @@ export default async function FreelancerLayout({ children }: { children: React.R
           <div className="-mb-4 hidden justify-end md:flex">
             <ThemeToggle />
           </div>
-          <CurrentSmsNotice />
-          {children}
+          <WithSmsStatus>{children}</WithSmsStatus>
         </main>
       </div>
     </>

@@ -2,72 +2,79 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { ZapyBolt, ZapyLogo } from "@/components/brand";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { DEMO_USER } from "@/lib/demo/user";
 import { cx } from "@/lib/ui/cx";
 import { NavIcon } from "./nav-icon";
+import { ThemeLogo } from "./theme-logo";
 import { isActivePath, navItems } from "./nav-items";
+import { UserAvatar } from "./user-avatar";
 
-const STORAGE_KEY = "zapy:nav-collapsed";
-
-// The collapsed choice, kept in this browser (falls back to memory if storage is blocked).
-const listeners = new Set<() => void>();
-let memory = false;
+// With a mouse or trackpad the sidebar is an icon rail that opens while the pointer is over it.
+// Touch screens have no hover, so there it simply stays open.
+const HOVER_QUERY = "(hover: hover) and (pointer: fine)";
 function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  const query = window.matchMedia(HOVER_QUERY);
+  query.addEventListener("change", listener);
+  return () => query.removeEventListener("change", listener);
 }
-function readCollapsed() {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return stored === null ? memory : stored === "1";
-  } catch {
-    return memory;
-  }
-}
-function writeCollapsed(value: boolean) {
-  memory = value;
-  try {
-    localStorage.setItem(STORAGE_KEY, value ? "1" : "0");
-  } catch {}
-  listeners.forEach((listener) => listener());
-}
+const canHover = () => window.matchMedia(HOVER_QUERY).matches;
+
+/** Short pause before folding, so a quick slip of the pointer does not close it. */
+const CLOSE_DELAY_MS = 180;
 
 /**
- * Fixed glass navigation: bottom tab bar on phones, sidebar from `md` up.
- * On wide screens the sidebar can shrink to an icon rail. Its width lives in the
- * CSS variable --nav-width (see globals.css), so the page content moves with it.
+ * Fixed glass navigation: bottom tab bar on phones, a floating sidebar from `md` up.
+ * On a computer it is a narrow rail that slides open over the page on hover or keyboard focus,
+ * and folds again when the pointer leaves. The page always leaves room for the rail only
+ * (--nav-width in globals.css), so nothing jumps when it opens.
  */
 export function PanelNav() {
   const pathname = usePathname();
-  // The server always renders the full sidebar; the browser then applies the saved choice.
-  const collapsed = useSyncExternalStore(subscribe, readCollapsed, () => false);
+  const hoverDevice = useSyncExternalStore(subscribe, canHover, () => true);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The item that was just clicked plays a short light sweep.
   const [flash, setFlash] = useState<string | null>(null);
 
-  useEffect(() => {
-    document.documentElement.dataset.nav = collapsed ? "collapsed" : "open";
-  }, [collapsed]);
+  const open = !hoverDevice || hovered || focused;
+  const rail = !open;
+
+  useEffect(() => () => clearTimeout(closeTimer.current ?? undefined), []);
+
+  function enter() {
+    clearTimeout(closeTimer.current ?? undefined);
+    setHovered(true);
+  }
+  function leave() {
+    clearTimeout(closeTimer.current ?? undefined);
+    closeTimer.current = setTimeout(() => setHovered(false), CLOSE_DELAY_MS);
+  }
 
   return (
     <nav
       aria-label="Main"
+      onPointerEnter={(e) => e.pointerType === "mouse" && enter()}
+      onPointerLeave={(e) => e.pointerType === "mouse" && leave()}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+      }}
       className={cx(
-        "glass fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+var(--spacing)*2)] z-10 rounded-card p-1",
-        "md:inset-y-4 md:right-auto md:left-4 md:flex md:w-(--nav-width) md:flex-col md:p-3",
-        "md:transition-[width] md:duration-300",
+        "glass fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+var(--spacing)*2)] z-20 rounded-card p-1",
+        // Wide screens: a floating panel as tall as its content, not the whole window.
+        "md:top-4 md:right-auto md:bottom-auto md:left-4 md:flex md:max-h-[calc(100dvh-2rem)] md:flex-col md:overflow-x-hidden md:overflow-y-auto md:p-3",
+        "md:transition-[width,box-shadow] md:duration-200 md:ease-out",
+        rail ? "md:w-(--nav-rail)" : "md:w-(--spacing-sidebar)",
+        // Opened over the page: nearly solid, so the page text behind does not show through.
+        open && hoverDevice && "md:bg-(--surface-solid)! md:shadow-[0_24px_60px_-20px_var(--glass-shadow)]",
       )}
     >
-      {/* Team logo, drawn in components/brand/zapy-logo.tsx. */}
-      <Link
-        href="/dashboard"
-        className={cx("hidden rounded-button px-3 pt-2 pb-4 md:flex", collapsed && "md:justify-center md:px-0")}
-      >
-        {collapsed ? <ZapyBolt className="size-8" /> : <ZapyLogo />}
-        {collapsed && <span className="sr-only">Zapy home</span>}
-      </Link>
+      {/* Team logo. A click switches the dark mono theme (Home is the first item below). */}
+      <div className={cx("hidden h-12 items-center px-3 pb-2 md:flex", rail && "md:justify-center md:px-0")}>
+        <ThemeLogo compact={rail} />
+      </div>
       <ul className="flex md:flex-col md:gap-1">
         {navItems.map((item) => {
           const active = isActivePath(pathname, item.href);
@@ -78,25 +85,27 @@ export function PanelNav() {
                 href={item.href}
                 // With sub pages, the sub link marks the exact page.
                 aria-current={active ? (item.children ? "true" : "page") : undefined}
-                title={collapsed ? item.label : undefined}
+                title={rail ? item.label : undefined}
                 onClick={() => setFlash(item.href)}
                 onAnimationEnd={() => setFlash(null)}
                 className={cx(
                   "nav-shimmer flex min-h-14 flex-col items-center justify-center gap-1 rounded-button border text-xs",
                   "md:min-h-touch md:flex-row md:gap-3 md:px-3 md:text-sm",
-                  collapsed ? "md:justify-center" : "md:justify-start",
+                  // Crisp hover: a solid outline and tint that switch instantly, no fade or blur.
+                  "transition-none hover:border-control-line",
+                  rail ? "md:justify-center" : "md:justify-start",
                   // The active item changes border, background and weight, not only color.
                   active ? "glass-raised font-bold" : "border-transparent font-medium hover:bg-hover",
-                  active && (tax ? "border-tax" : "border-accent"),
-                  tax ? "text-tax" : active ? "text-fg" : "text-fg-muted",
+                  active && (tax ? "border-tax hover:border-tax" : "border-accent hover:border-accent"),
+                  tax ? "text-tax" : active ? "text-fg" : "text-fg-muted hover:text-fg",
                   flash === item.href && "is-flashing",
                 )}
               >
                 <NavIcon name={item.icon} />
-                <span className={cx(collapsed && "md:sr-only")}>{item.label}</span>
+                <span className={cx("whitespace-nowrap", rail && "md:sr-only")}>{item.label}</span>
               </Link>
-              {/* Sub pages: wide screens with the full sidebar only. Phones get tabs on the page. */}
-              {item.children && !collapsed && (
+              {/* Sub pages: only in the open sidebar on wide screens. Phones get tabs on the page. */}
+              {item.children && !rail && (
                 <ul className="mt-1 ml-6 hidden flex-col gap-1 border-l border-line pl-3 md:flex">
                   {item.children.map((child) => {
                     const current = pathname === child.href;
@@ -106,8 +115,11 @@ export function PanelNav() {
                           href={child.href}
                           aria-current={current ? "page" : undefined}
                           className={cx(
-                            "flex min-h-touch items-center rounded-control px-3 text-sm",
-                            current ? "bg-hover font-semibold text-fg" : "text-fg-muted hover:bg-hover",
+                            "flex min-h-touch items-center rounded-control border px-3 text-sm whitespace-nowrap",
+                            "transition-none hover:border-control-line",
+                            current
+                              ? "border-transparent bg-hover font-semibold text-fg"
+                              : "border-transparent text-fg-muted hover:bg-hover hover:text-fg",
                           )}
                         >
                           {child.label}
@@ -121,29 +133,23 @@ export function PanelNav() {
           );
         })}
       </ul>
-      <button
-        type="button"
-        onClick={() => writeCollapsed(!collapsed)}
-        aria-expanded={!collapsed}
+
+      {/* Who is signed in. Demo data until login exists. */}
+      <Link
+        href="/settings"
+        title={rail ? DEMO_USER.name : undefined}
         className={cx(
-          "mt-auto hidden min-h-touch items-center gap-3 rounded-button px-3 text-sm font-medium text-fg-muted hover:bg-hover md:flex",
-          collapsed && "justify-center",
+          "mt-4 hidden min-h-touch items-center gap-3 rounded-button border border-transparent p-1.5 md:flex",
+          "transition-none hover:border-control-line hover:bg-hover",
+          rail && "justify-center",
         )}
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={cx("size-6 shrink-0 transition-transform", collapsed && "rotate-180")}
-        >
-          <path d="M15 6l-6 6 6 6" />
-        </svg>
-        <span className={cx(collapsed && "sr-only")}>{collapsed ? "Expand menu" : "Collapse menu"}</span>
-      </button>
+        <UserAvatar />
+        <span className={cx("flex min-w-0 flex-col leading-tight", rail && "sr-only")}>
+          <span className="truncate text-sm font-semibold">{DEMO_USER.name}</span>
+          <span className="truncate text-xs text-fg-muted">{DEMO_USER.role} · demo</span>
+        </span>
+      </Link>
     </nav>
   );
 }

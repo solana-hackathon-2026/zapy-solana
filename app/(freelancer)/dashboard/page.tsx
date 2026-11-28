@@ -3,11 +3,13 @@ import { ZapyMark } from "@/components/brand";
 import { PageHeader } from "@/components/layout";
 import { Badge, ButtonLink, GlassCard } from "@/components/ui";
 import { demoInvoiceAmounts, DEMO_LABEL } from "@/lib/payments";
+import { DEMO_CONVERSATIONS, lastMessage, unheardReplies } from "@/lib/reminders/inbox-demo";
 import { cx } from "@/lib/ui/cx";
 import { formatAmount } from "@/lib/ui/format-amount";
 import { getBaseUrl } from "@/lib/url";
 import { CopyLink } from "./copy-link";
 import { HeroScene } from "./hero-scene";
+import { QuickActions } from "./quick-actions";
 
 // Until invoices (#8) exist, Home shows the devnet demo invoice: the same amounts as /pay/demo.
 // The status steps are example data and say so.
@@ -18,16 +20,26 @@ const STEPS = [
   { label: "Paid on Solana", time: "—", done: false },
 ];
 
+/** The conversation whose newest message is a client reply, newest first. */
+function latestReply() {
+  const withReplies = DEMO_CONVERSATIONS.filter((c) => lastMessage(c).direction === "received").sort((a, b) =>
+    lastMessage(b).at.localeCompare(lastMessage(a).at),
+  );
+  const conversation = withReplies[0] ?? DEMO_CONVERSATIONS[0];
+  return { ...conversation, reply: lastMessage(conversation) };
+}
+
 export default async function Page() {
   const payUrl = new URL("/pay/demo", await getBaseUrl()).toString();
   // "H" error correction keeps the code readable with the logo in the middle.
   const qr = await QRCode.toDataURL(payUrl, { width: 320, margin: 1, errorCorrectionLevel: "H" });
   const demo = await demoInvoiceAmounts();
   const eur = formatAmount(demo.eurCents, "EUR");
+  const latest = latestReply();
 
   return (
     <>
-      <PageHeader title="Home" actions={<ButtonLink href="/invoices">+ New invoice</ButtonLink>} />
+      <PageHeader title="Home" display actions={<ButtonLink href="/invoices">+ New invoice</ButtonLink>} />
 
       {/* Hero: compact amounts beside the animated currency coin. */}
       <GlassCard as="section" aria-labelledby="hero-title" className="grid gap-6 overflow-hidden md:grid-cols-2">
@@ -41,6 +53,7 @@ export default async function Page() {
         </div>
         <HeroScene received={formatAmount(demo.totalUnits, "USDC")} tax={formatAmount(demo.taxUnits, "USDC")} />
       </GlassCard>
+      <QuickActions unheardReplies={DEMO_CONVERSATIONS.reduce((sum, c) => sum + unheardReplies(c), 0)} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <GlassCard as="section" aria-labelledby="qr-title" className="flex flex-col items-center gap-4 text-center">
@@ -65,14 +78,6 @@ export default async function Page() {
             Scan to open the pay page. It shows the Solana Pay code your client scans with their wallet.
           </p>
           <CopyLink url={payUrl} />
-          <div className="grid w-full gap-2 sm:grid-cols-2">
-            <ButtonLink href="/pay/demo" variant="secondary">
-              See it as the client
-            </ButtonLink>
-            <ButtonLink href="/reminders" variant="secondary">
-              Send a voice message
-            </ButtonLink>
-          </div>
         </GlassCard>
 
         <div className="flex flex-col gap-6">
@@ -105,18 +110,22 @@ export default async function Page() {
             </ol>
           </GlassCard>
 
-          <GlassCard as="section" aria-labelledby="voice-title" className="flex flex-col gap-3">
-            <h2 id="voice-title" className="text-xl font-semibold">
-              Reminders
-            </h2>
-            <p className="text-fg-muted">
-              A short spoken note in your client&apos;s language: a payment reminder, a corrected invoice, or a payment
-              claim. Their voice replies land in your message inbox.
+          {/* The newest voice reply from a client, so Home shows the conversation is two-way. */}
+          <GlassCard as="section" aria-labelledby="reply-title" className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="reply-title" className="text-xl font-semibold">
+                Latest reply
+              </h2>
+              <Badge tone="warning">Demo</Badge>
+            </div>
+            <p className="text-sm text-fg-muted">
+              <span className="font-semibold text-fg">{latest.client}</span> · invoice {latest.invoiceNumber}
             </p>
-            <div className="flex flex-wrap gap-2">
-              <ButtonLink href="/reminders">New message</ButtonLink>
+            <p className="italic">“{latest.reply.text}”</p>
+            <p className="text-sm text-fg-muted">In your language: {latest.reply.translation}</p>
+            <div>
               <ButtonLink href="/reminders/inbox" variant="secondary">
-                Message inbox
+                Open message inbox
               </ButtonLink>
             </div>
           </GlassCard>
