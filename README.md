@@ -25,8 +25,8 @@ used are test tokens with no value.
 | Phone login (Vonage Verify) | [Live](app/api/auth/README.md): a real text message with a code signs in |
 | Settings: wallets and tax share | Screen and server built; linking from a wallet app not verified here |
 | Clients | List and new client, saved in the database. No screens to edit or delete yet |
-| Invoices | [List, new and detail](lib/invoices/README.md) save to the database; they show no payment link yet. The public demo uses sample data |
-| Payments for real invoices | [Quote, charge and record at `/pay/<id>`](lib/checkout/README.md), not yet tried with a real payment |
+| Invoices | [List, new and detail](lib/invoices/README.md) save to the database; the detail shows the payment link or the transaction. The public demo uses sample data |
+| Payments for real invoices | [Quote, charge and record at `/pay/<id>`](lib/checkout/README.md). A stored invoice has been paid on devnet |
 | Tax folder | Sample data: [Spain, US and France scenarios](#tax-folder-scenarios), CSV export for the accountant |
 | ElevenLabs voice messages | Message preview in 6 languages. Live audio only runs locally ([details](#voice-messages-elevenlabs)). Sending is simulated |
 | Exchange rate | Simulated fixed rate |
