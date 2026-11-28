@@ -1,5 +1,9 @@
-// The signed-in freelancer shown in the panel until login exists. Change it here for a demo.
+import type { PanelUser } from "@/lib/ui/panel-user";
+
+// The sample freelancer of the public demo. Change it here for a demo.
 export const DEMO_USER = { name: "Michella W.", role: "Freelancer" } as const;
+
+export const DEMO_PANEL_USER: PanelUser = { name: DEMO_USER.name, detail: `${DEMO_USER.role} · demo` };
 
 /** "Michella W." -> "MW". At most two letters, from the first and last word. */
 export function initials(name: string): string {
