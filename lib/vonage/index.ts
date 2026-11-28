@@ -1,6 +1,15 @@
 import "server-only";
-import { integrationMode } from "../integration";
+import { readConfig, smsStatus as readSmsStatus } from "./config";
+import { checkSimulated, startSimulated } from "./verification";
+
+export type { SmsStatus } from "./config";
+export { VerificationUnavailableError } from "./verification";
 
 // Single entry point for phone login, SIM Swap and Messages.
 // Only simulated behaviour may exist until the live calls are implemented.
-export const mode = () => integrationMode("VONAGE_APPLICATION_ID", "VONAGE_PRIVATE_KEY_BASE64");
+export const mode = () => readConfig(process.env).mode;
+export const smsStatus = () => readSmsStatus(process.env);
+
+export const startVerification = async () => startSimulated(process.env);
+export const checkVerification = async (requestId: string, code: string) =>
+  checkSimulated(process.env, requestId, code);

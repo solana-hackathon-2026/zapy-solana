@@ -1,6 +1,13 @@
-import { ZapyLogo } from "@/components/brand";
-import { PanelNav } from "@/components/layout";
+import { connection } from "next/server";
+import { PanelNav, SmsNotice } from "@/components/layout";
 import { buttonStyles } from "@/components/ui";
+import { smsStatus } from "@/lib/vonage";
+
+/** Reads the environment on each request, not once at build time. */
+async function CurrentSmsNotice() {
+  await connection();
+  return <SmsNotice status={smsStatus()} />;
+}
 
 export default function FreelancerLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -25,6 +32,7 @@ export default function FreelancerLayout({ children }: { children: React.ReactNo
           tabIndex={-1}
           className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 outline-none md:p-8"
         >
+          <CurrentSmsNotice />
           {children}
         </main>
       </div>
