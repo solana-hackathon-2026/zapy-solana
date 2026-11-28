@@ -50,9 +50,10 @@ is enabled.
 | `payment_requests` | Read | Everything |
 | `payments` | Read | Everything |
 | `login_attempts` | Nothing | Everything |
+| `wallet_challenges` | Nothing | Everything |
 
 The two functions of the login (`create_login_attempt`, `claim_login_check`) run for the service
-role only.
+role only. So does `link_wallet`, which saves a wallet after its signature was verified.
 
 Other accounts and visitors without a session get nothing. The public payment page therefore
 reads through the server, and every service role query must filter by owner.
