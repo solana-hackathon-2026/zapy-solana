@@ -1,6 +1,7 @@
 # Auth routes
 
-Phone login with Vonage Verify and Supabase sessions. Wallet linking is not built yet.
+Phone login with Vonage Verify and Supabase sessions. Wallet linking is server only so far, see
+[lib/wallets](../../../lib/wallets/README.md).
 
 ## State
 
