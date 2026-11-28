@@ -15,3 +15,20 @@ describe("tax folder demo data", () => {
     expect(t.tax + t.kept).toBe(t.received);
   });
 });
+
+describe("tax scenarios", async () => {
+  const { TAX_COUNTRIES, taxScenario } = await import("@/lib/tax/scenarios");
+
+  it("sets aside each country's share of 1,320 USDC", () => {
+    const tax = (c: string) => demoTaxPayments(taxScenario(c).setAsidePercent)[0].taxUnits;
+    expect(tax("ES")).toBe(264_000_000n);
+    expect(tax("US")).toBe(396_000_000n);
+    expect(tax("FR")).toBe(330_000_000n);
+  });
+
+  it("falls back to Spain for an unknown country", () => {
+    expect(taxScenario(undefined).country).toBe("ES");
+    expect(taxScenario("xx").country).toBe("ES");
+    expect(TAX_COUNTRIES).toEqual(["ES", "US", "FR"]);
+  });
+});
