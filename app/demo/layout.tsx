@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ZapyLogo } from "@/components/brand";
 import { DemoModeProvider, PanelNav, ThemeToggle, UserAvatar } from "@/components/layout";
 import { buttonStyles } from "@/components/ui";
+import { DEMO_PANEL_USER } from "@/lib/demo/user";
 
 export const metadata: Metadata = { title: "Demo panel - Zapy" };
 
@@ -27,10 +28,10 @@ export default function DemoLayout({ children }: { children: React.ReactNode }) 
         </Link>
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <UserAvatar small />
+          <UserAvatar name={DEMO_PANEL_USER.name} small />
         </div>
       </header>
-      <PanelNav demo />
+      <PanelNav user={DEMO_PANEL_USER} demo />
       <div className="pb-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+var(--spacing)*4)] md:pb-0 md:pl-[calc(var(--nav-width)+var(--spacing)*4)]">
         <main
           id="main"

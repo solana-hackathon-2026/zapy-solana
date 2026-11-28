@@ -71,7 +71,8 @@ export async function saveDisplayNameAction(
     const { data, error } = await db.from("freelancers").update({ display_name: name }).eq("id", account).select("id");
     if (error) throw error;
     if (!data?.length) return { ok: false, code: "SAVE_FAILED" };
-    revalidatePath("/settings");
+    // The whole layout: the sidebar and the avatar show the name too.
+    revalidatePath("/", "layout");
     return { ok: true };
   } catch (cause) {
     logWalletError("name failed", cause);

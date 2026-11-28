@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { DEMO_USER } from "@/lib/demo/user";
 import { cx } from "@/lib/ui/cx";
+import { UNNAMED_TITLE, type PanelUser } from "@/lib/ui/panel-user";
 import { NavIcon } from "./nav-icon";
 import { ThemeLogo } from "./theme-logo";
 import { demoNavItems, isActivePath, navItems } from "./nav-items";
@@ -30,8 +30,9 @@ const CLOSE_DELAY_MS = 180;
  * (--nav-width in globals.css), so nothing jumps when it opens.
  * With `demo` every section link stays inside the public demo.
  */
-export function PanelNav({ demo = false }: { demo?: boolean }) {
+export function PanelNav({ user, demo = false }: { user: PanelUser; demo?: boolean }) {
   const items = demo ? demoNavItems : navItems;
+  const title = user.name ?? UNNAMED_TITLE;
   const pathname = usePathname();
   const hoverDevice = useSyncExternalStore(subscribe, canHover, () => true);
   const [hovered, setHovered] = useState(false);
@@ -140,20 +141,20 @@ export function PanelNav({ demo = false }: { demo?: boolean }) {
         })}
       </ul>
 
-      {/* Who is signed in. Demo data until login exists. */}
+      {/* Who is signed in, or the sample freelancer in the demo. */}
       <Link
         href={demo ? "/demo/settings" : "/settings"}
-        title={rail ? DEMO_USER.name : undefined}
+        title={rail ? title : undefined}
         className={cx(
           "mt-4 hidden min-h-touch items-center gap-3 rounded-button border border-transparent p-1.5 md:flex",
           "transition-none hover:border-control-line hover:bg-hover",
           rail && "justify-center",
         )}
       >
-        <UserAvatar />
+        <UserAvatar name={user.name} />
         <span className={cx("flex min-w-0 flex-col leading-tight", rail && "sr-only")}>
-          <span className="truncate text-sm font-semibold">{DEMO_USER.name}</span>
-          <span className="truncate text-xs text-fg-muted">{DEMO_USER.role} · demo</span>
+          <span className="truncate text-sm font-semibold">{title}</span>
+          <span className="truncate text-xs text-fg-muted">{user.detail}</span>
         </span>
       </Link>
     </nav>

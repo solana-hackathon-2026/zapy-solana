@@ -1,8 +1,10 @@
-import { DEMO_USER, initials } from "@/lib/demo/user";
+import { initials } from "@/lib/demo/user";
 import { cx } from "@/lib/ui/cx";
 
-/** A round badge with the user's initials, in the brand gradient. */
-export function UserAvatar({ small = false, className }: { small?: boolean; className?: string }) {
+type Props = { name: string | null; small?: boolean; className?: string };
+
+/** A round badge with the user's initials, in the brand gradient. Without a name, a person icon. */
+export function UserAvatar({ name, small = false, className }: Props) {
   return (
     <span
       aria-hidden="true"
@@ -13,7 +15,13 @@ export function UserAvatar({ small = false, className }: { small?: boolean; clas
         className,
       )}
     >
-      {initials(DEMO_USER.name)}
+      {name ? (
+        initials(name)
+      ) : (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="size-5">
+          <path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4.5 20a7.5 7.5 0 0115 0" />
+        </svg>
+      )}
     </span>
   );
 }
