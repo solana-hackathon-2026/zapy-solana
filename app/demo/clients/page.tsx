@@ -7,7 +7,7 @@ export default async function Page() {
     <>
       <PageHeader
         title="Clients"
-        description="A sample of the list. The client screens are not built yet."
+        description="A sample of the list. Sign in to add your own clients."
         actions={<Button disabled>New client</Button>}
       />
       <Table
