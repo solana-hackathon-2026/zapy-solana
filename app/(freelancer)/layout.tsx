@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { ZapyLogo } from "@/components/brand";
 import { PanelNav, SmsStatusProvider, ThemeToggle, UserAvatar } from "@/components/layout";
@@ -27,7 +28,9 @@ export default async function FreelancerLayout({ children }: { children: React.R
       </a>
       {/* Phones: the logo sits in a small glass bar at the top (the sidebar shows it from md up). */}
       <header className="glass sticky top-2 z-10 mx-2 mt-2 flex items-center justify-between rounded-card px-4 py-2 md:hidden">
-        <ZapyLogo />
+        <Link href="/" className="inline-flex min-h-touch items-center rounded-button">
+          <ZapyLogo />
+        </Link>
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <UserAvatar small />

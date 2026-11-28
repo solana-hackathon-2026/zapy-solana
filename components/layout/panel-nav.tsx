@@ -7,7 +7,7 @@ import { DEMO_USER } from "@/lib/demo/user";
 import { cx } from "@/lib/ui/cx";
 import { NavIcon } from "./nav-icon";
 import { ThemeLogo } from "./theme-logo";
-import { isActivePath, navItems } from "./nav-items";
+import { demoNavItems, isActivePath, navItems } from "./nav-items";
 import { UserAvatar } from "./user-avatar";
 
 // With a mouse or trackpad the sidebar is an icon rail that opens while the pointer is over it.
@@ -28,8 +28,10 @@ const CLOSE_DELAY_MS = 180;
  * On a computer it is a narrow rail that slides open over the page on hover or keyboard focus,
  * and folds again when the pointer leaves. The page always leaves room for the rail only
  * (--nav-width in globals.css), so nothing jumps when it opens.
+ * With `demo` every section link stays inside the public demo.
  */
-export function PanelNav() {
+export function PanelNav({ demo = false }: { demo?: boolean }) {
+  const items = demo ? demoNavItems : navItems;
   const pathname = usePathname();
   const hoverDevice = useSyncExternalStore(subscribe, canHover, () => true);
   const [hovered, setHovered] = useState(false);
@@ -71,12 +73,16 @@ export function PanelNav() {
         open && hoverDevice && "md:bg-(--surface-solid)! md:shadow-[0_24px_60px_-20px_var(--glass-shadow)]",
       )}
     >
-      {/* Team logo. A click switches the dark mono theme (Home is the first item below). */}
-      <div className={cx("hidden h-12 items-center px-3 pb-2 md:flex", rail && "md:justify-center md:px-0")}>
+      {/* Team logo. It goes to the landing page (the panel's Home is the first item below). */}
+      <Link
+        href="/"
+        aria-label="Zapy home page"
+        className={cx("hidden h-12 items-center rounded-button px-3 pb-2 md:flex", rail && "md:justify-center md:px-0")}
+      >
         <ThemeLogo compact={rail} />
-      </div>
+      </Link>
       <ul className="flex md:flex-col md:gap-1">
-        {navItems.map((item) => {
+        {items.map((item) => {
           const active = isActivePath(pathname, item.href);
           const tax = item.tone === "tax";
           return (
@@ -136,7 +142,7 @@ export function PanelNav() {
 
       {/* Who is signed in. Demo data until login exists. */}
       <Link
-        href="/settings"
+        href={demo ? "/demo/settings" : "/settings"}
         title={rail ? DEMO_USER.name : undefined}
         className={cx(
           "mt-4 hidden min-h-touch items-center gap-3 rounded-button border border-transparent p-1.5 md:flex",

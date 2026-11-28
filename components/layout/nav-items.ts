@@ -28,6 +28,15 @@ export const navItems: NavItem[] = [
   { href: "/settings", label: "Settings", icon: "settings" },
 ];
 
+const inDemo = (href: NavItem["href"]): NavItem["href"] => `/demo${href}`;
+
+/** The same sections and sub pages for the public demo, under /demo. */
+export const demoNavItems: NavItem[] = navItems.map((item) => ({
+  ...item,
+  href: inDemo(item.href),
+  children: item.children?.map((child) => ({ ...child, href: inDemo(child.href) })),
+}));
+
 /** A section stays active on its sub pages, e.g. /invoices/42. */
 export function isActivePath(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);

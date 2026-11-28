@@ -24,6 +24,8 @@ const Body = z.object({
   voiceId: z.enum(VOICE_IDS),
   tone: z.enum(TONE_KEYS),
   speed: z.number().min(MIN_SPEED).max(MAX_SPEED),
+  /** Sent by the public demo: never live audio, even if the visitor has a session. */
+  demo: z.boolean().default(false),
 }).refine((body) => isReasonOf(body.kind, body.reason), { path: ["reason"] });
 
 export async function POST(request: Request) {
@@ -32,11 +34,11 @@ export async function POST(request: Request) {
     return Response.json({ code: "INVALID_INPUT" }, { status: 400 });
   }
 
-  const { voiceId, tone, speed, ownLanguage, ...message } = parsed.data;
+  const { voiceId, tone, speed, ownLanguage, demo, ...message } = parsed.data;
   const text = messageText(message);
   // Same message in the freelancer's language, so they know exactly what the client hears.
   const translation = ownLanguage === message.language ? null : messageText({ ...message, language: ownLanguage });
-  const signedIn = Boolean(await getFreelancerId());
+  const signedIn = !demo && Boolean(await getFreelancerId());
   try {
     const note = await generateVoiceNote(text, { voiceId, tone, speed }, { signedIn });
     return Response.json({ text, translation, ...note }, { headers: { "Cache-Control": "no-store" } });

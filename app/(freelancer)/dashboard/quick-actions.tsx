@@ -15,8 +15,9 @@ const ICONS = {
  * The main things to do from Home, as glossy tiles in a row (like the action buttons of a wallet app).
  * A tile lifts when you point at it and opens to show one line about what it does.
  */
-export function QuickActions({ unheardReplies }: { unheardReplies: number }) {
-  const actions: Action[] = [
+export function QuickActions({ unheardReplies, base = "" }: { unheardReplies: number; base?: "" | "/demo" }) {
+  const badge = unheardReplies > 0 ? String(unheardReplies) : undefined;
+  const panel: Action[] = [
     { href: "/invoices", label: "New invoice", detail: "Bill a client in EUR", icon: ICONS.plus, primary: true },
     { href: "/reminders", label: "Voice message", detail: "Remind, correct or claim", icon: ICONS.voice },
     {
@@ -24,10 +25,19 @@ export function QuickActions({ unheardReplies }: { unheardReplies: number }) {
       label: "Message inbox",
       detail: "Sent and received",
       icon: ICONS.inbox,
-      badge: unheardReplies > 0 ? String(unheardReplies) : undefined,
+      badge,
     },
     { href: "/pay/demo", label: "See as client", detail: "Open the pay page", icon: ICONS.eye },
   ];
+  // The public demo saves nothing: invoices can only be looked at, and links stay under /demo.
+  const demo = panel.map((action) =>
+    action.href === "/invoices"
+      ? { ...action, href: "/demo/invoices", label: "Invoices", detail: "Sample invoices", icon: ICONS.eye }
+      : action.href === "/pay/demo"
+        ? action
+        : { ...action, href: `/demo${action.href}` },
+  );
+  const actions = base === "/demo" ? demo : panel;
 
   return (
     <nav aria-label="Quick actions">
