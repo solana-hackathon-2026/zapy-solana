@@ -9,11 +9,14 @@ used are test tokens with no value.
 
 **Live demo: https://zapy-three.vercel.app** (no sign-in needed for the [demo panel](https://zapy-three.vercel.app/demo)).
 
+**Demo video (under 3 min): https://www.youtube.com/watch?v=YfxjmIJsGmc**
+
 | Try it | Link |
 |---|---|
 | Landing page | https://zapy-three.vercel.app |
 | Demo payment | https://zapy-three.vercel.app/pay/demo |
 | Demo panel, no sign-in | https://zapy-three.vercel.app/demo |
+| Demo video | https://www.youtube.com/watch?v=YfxjmIJsGmc |
 
 ## Team
 
