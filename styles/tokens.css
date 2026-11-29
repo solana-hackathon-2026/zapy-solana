@@ -1,0 +1,161 @@
+/*
+ * Single source of truth for every visual value ("Glass" design system).
+ * Dark is the base theme. <html data-theme> picks the theme: the one chosen with the toggle,
+ * or else the system setting (lib/ui/theme.ts). data-theme="dark" also works on any element,
+ * for blocks that stay dark in both themes.
+ * tests/ui/contrast.test.ts reads this file: keep colors as #rrggbb or rgb(r g b / a).
+ */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #07070c;
+  --text: #f5f5f0;
+  --text-secondary: #c4c4d0;
+
+  --accent: #ff9a3c;
+  --accent-from: #ffb35c;
+  --accent-to: #ff7ab8;
+  --on-accent: #07070c;
+
+  /* Reserved for everything in the tax folder. */
+  --tax: #3ee0ff;
+
+  --info: #b9a6ff;
+  --success: #4ade9a;
+  --warning: #ffc857;
+  --danger: #ff8a80;
+  --on-danger: #07070c;
+
+  --surface: rgb(18 18 28 / 0.72);
+  --surface-solid: rgb(18 18 28 / 0.97);
+  --control: rgb(7 7 12 / 0.6);
+  --hover: rgb(245 245 240 / 0.08);
+  --line: rgb(255 255 255 / 0.12);
+  --control-line: #83839a;
+
+  /* The logo blends warm orange into pink in every theme. */
+  --brand-from: #ffb347;
+  --brand-to: #ff5fa2;
+
+  /* Glass details: a light top edge, a soft sheen and a deep shadow make cards look like frosted glass. */
+  --glass-border: rgb(255 255 255 / 0.12);
+  --glass-edge: rgb(255 255 255 / 0.22);
+  --glass-sheen: rgb(255 255 255 / 0.05);
+  --glass-shadow: rgb(0 0 0 / 0.55);
+  --glass-glow: rgb(255 255 255 / 0.04);
+  --glass-rim-high: rgb(255 255 255 / 0.45);
+  --glass-rim-low: rgb(255 255 255 / 0.12);
+  --glass-gloss: rgb(255 255 255 / 0.03);
+  --glass-gloss-strong: rgb(255 255 255 / 0.25);
+  /* The strong top shine on quick-action tiles (text sits below it). */
+  --tile-gloss: rgb(255 255 255 / 0.14);
+
+  --blob-pink: #ff5fa2;
+  --blob-cyan: #ff8a2a;
+  --blob-violet: #2fbfaa;
+  /* Above 0.3, text and focus rings drawn straight on the cyan blob fail contrast. */
+  --blob-opacity: 0.3;
+}
+
+/*
+ * Light theme: white with light turquoise and peach hues (a touch of pink) behind frosted cards.
+ * Buttons blend light turquoise into soft orange; pink stays a small accent in the logo.
+ */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f7f8f8;
+  --text: #18222b;
+  --text-secondary: #45505a;
+
+  --accent: #a84a00;
+  --accent-from: #9ee7de;
+  --accent-to: #ffc890;
+  --on-accent: #18222b;
+
+  --tax: #005a70;
+
+  --info: #4c32ad;
+  --success: #085c39;
+  --warning: #744500;
+  --danger: #a3211a;
+  --on-danger: #ffffff;
+
+  --surface: rgb(255 255 255 / 0.42);
+  --surface-solid: rgb(255 255 255 / 0.97);
+  --control: rgb(255 255 255 / 0.75);
+  --hover: rgb(255 150 60 / 0.1);
+  --line: rgb(30 60 70 / 0.14);
+  --control-line: #6c7c84;
+
+  --glass-border: rgb(255 255 255 / 0.85);
+  --glass-edge: rgb(255 255 255 / 1);
+  --glass-sheen: rgb(255 255 255 / 0.6);
+  --glass-shadow: rgb(150 90 40 / 0.2);
+  --glass-glow: rgb(255 255 255 / 0.5);
+  --glass-rim-high: rgb(255 255 255 / 1);
+  --glass-rim-low: rgb(110 210 200 / 0.75);
+  --glass-gloss: rgb(255 255 255 / 0.55);
+  --glass-gloss-strong: rgb(255 190 130 / 0.4);
+
+  --blob-pink: #ffe3d0;
+  --blob-cyan: #a6ece4;
+  --blob-violet: #ffd2a6;
+  --blob-opacity: 0.75;
+}
+
+/* Exposes the variables as Tailwind utilities: bg-surface, text-fg-muted, rounded-card... */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--text);
+  --color-fg-muted: var(--text-secondary);
+  --color-accent: var(--accent);
+  --color-accent-from: var(--accent-from);
+  --color-accent-to: var(--accent-to);
+  --color-brand-from: var(--brand-from);
+  --color-brand-to: var(--brand-to);
+  --color-on-accent: var(--on-accent);
+  --color-tax: var(--tax);
+  --color-info: var(--info);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --color-surface: var(--surface);
+  --color-control: var(--control);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-control-line: var(--control-line);
+
+  --font-display: var(--font-bungee), "Arial Black", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+
+  /* Type scale: 12 / 14 / 16 / 20 / 24 / 32 px. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 2.5rem;
+
+  /*
+   * Spacing scale: use the steps 1, 2, 3, 4, 6, 8 and 12 (4 / 8 / 12 / 16 / 24 / 32 / 48 px).
+   */
+  --spacing: 0.25rem;
+  --spacing-touch: 2.75rem; /* Minimum 44px touch target. */
+  --spacing-tabbar: 4.5rem;
+  --spacing-sidebar: 15rem;
+
+  --radius-card: 28px;
+  --radius-button: 18px;
+  --radius-control: 14px;
+
+  --blur-glass: 30px;
+}

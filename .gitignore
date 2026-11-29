@@ -22,7 +22,13 @@
 
 # misc
 .DS_Store
+
+# editors
+/.idea/
+
+# private keys (Vonage downloads private.key)
 *.pem
+*.key
 
 # debug
 npm-debug.log*
@@ -42,3 +48,7 @@ next-env.d.ts
 
 # keep the template
 !.env.example
+
+# Rust / Anchor
+/target
+Cargo.lock

@@ -1,26 +1,281 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
+  /*
+   * Room the page leaves for the sidebar. With a mouse the sidebar is a rail that opens over the
+   * page on hover, so the page only makes room for the rail. Touch screens keep it open.
+   */
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --nav-rail: 5rem;
+    --nav-width: var(--spacing-sidebar);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :root {
+      --nav-width: var(--nav-rail);
+    }
+  }
+
+  html {
+    background: var(--bg);
+    /* Keeps focused elements clear of the fixed mobile tab bar (WCAG 2.2, 2.4.11). */
+    scroll-padding-bottom: calc(var(--spacing-tabbar) + var(--spacing) * 6);
+    /* The same for the sticky logo bar at the top on phones (about 4rem tall with its margin). */
+    scroll-padding-top: 5rem;
+  }
+  @media (width >= 48rem) {
+    html {
+      scroll-padding-top: 1rem;
+    }
+  }
+
+  body {
+    color: var(--text);
+    font-family: var(--font-sans);
+  }
+
+  /* Soft color blobs behind the glass. Gradients are much cheaper than a blur filter. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--blob-opacity);
+    background:
+      radial-gradient(40rem 40rem at 0% 0%, var(--blob-pink), transparent 60%),
+      radial-gradient(36rem 36rem at 100% 35%, var(--blob-cyan), transparent 60%),
+      radial-gradient(44rem 44rem at 20% 100%, var(--blob-violet), transparent 60%);
+  }
+
+  /* Sliders and checkboxes in the brand color instead of the browser blue. */
+  input[type="range"],
+  input[type="checkbox"] {
+    accent-color: var(--accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Glass surface: opaque by default, translucent only where backdrop-filter works. */
+/*
+ * Glossy "liquid glass" surface, in three layers:
+ * 1. the frosted body: translucent fill + backdrop blur (opaque fallback where blur is missing),
+ * 2. a bevel: inset shadows that light the top-left edge and glow softly inside,
+ * 3. ::before = a bright rim that fades around the edge, ::after = a specular highlight
+ *    in the top-left corner. Both ignore the mouse. The element must be positioned
+ *    (relative, sticky or fixed) for them to line up.
+ */
+@utility glass {
+  /* Own layer, so the ::before/::after (z-index -1) sit above the fill but under the text. */
+  isolation: isolate;
+  border: 1px solid var(--glass-border);
+  background-color: var(--surface-solid);
+  box-shadow:
+    inset 1px 1px 0 -0.5px var(--glass-edge),
+    inset -1px -1px 0 -0.5px var(--glass-rim-low),
+    inset 0 0 24px var(--glass-glow),
+    0 2px 6px -2px var(--glass-shadow),
+    0 28px 70px -30px var(--glass-shadow);
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background-color: var(--surface);
+    background-image: linear-gradient(160deg, var(--glass-sheen), transparent 55%);
+    -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(180%) brightness(1.04);
+    backdrop-filter: blur(var(--blur-glass)) saturate(180%) brightness(1.04);
+  }
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* Rim: a gradient drawn only in a 1px ring (the mask cuts out the middle). */
+  &::before {
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      var(--glass-rim-high),
+      transparent 35%,
+      transparent 70%,
+      var(--glass-rim-low)
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  /* Gloss: a soft light spot in the top-left corner. */
+  &::after {
+    background: radial-gradient(120% 60% at 15% -10%, var(--glass-gloss), transparent 60%);
+  }
+}
+
+/* A small raised glass pill, for the selected item in a list or a segmented control. */
+@utility glass-raised {
+  background-color: var(--control);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    0 1px 4px var(--glass-shadow);
+}
+
+/* A soft light that sweeps across a menu item once when it is clicked. */
+@utility nav-shimmer {
+  position: relative;
+  overflow: hidden;
+
+  &.is-flashing::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent 20%, var(--glass-gloss-strong) 50%, transparent 80%);
+    transform: translateX(-100%);
+    animation: nav-shimmer 600ms ease-out;
+  }
+}
+
+@keyframes nav-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Floating hero objects on Home: a slow bob, switched off with reduced motion. */
+@keyframes float {
+  50% {
+    transform: translateY(-8px) rotate(var(--tilt, 0deg));
+  }
+}
+
+/* Currency coin: each face stays readable while the coin turns. */
+.coin-body {
+  position: relative;
+  display: block;
+  transform-style: preserve-3d;
+}
+
+.coin-body.is-zapped {
+  animation: coin-zap 550ms ease-out;
+}
+
+.coin-flip {
+  display: block;
+  transform-style: preserve-3d;
+  transition: transform 700ms cubic-bezier(0.5, 0, 0.2, 1.3);
+}
+
+.coin-face {
+  backface-visibility: hidden;
+}
+
+@keyframes coin-zap {
+  35% {
+    filter: brightness(1.35) drop-shadow(0 0 9px rgb(246 211 196 / 0.9));
+    transform: scale(1.12);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.75;
+    transform: scale(1.1);
+  }
+}
+
+.coin-glow {
+  background: radial-gradient(circle, var(--blob-violet), transparent 65%);
+}
+
+:root[data-theme="light"] .coin-glow {
+  background: radial-gradient(circle, var(--blob-pink), transparent 65%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coin-body.is-zapped,
+  .coin-flip,
+  .hero-scene *,
+  .hero-scene::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* The "surge" when the Home hero folds or opens: a bolt of light runs across it (hero.tsx). */
+.hero-surge {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 35%, var(--brand-from) 47%, rgb(255 255 255 / 0.95) 50%, var(--brand-to) 53%, transparent 65%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: hero-surge 650ms ease-out;
+}
+@keyframes hero-surge {
+  0% { opacity: 0; translate: -100% 0; }
+  20% { opacity: 1; }
+  to { opacity: 0; translate: 100% 0; }
+}
+.hero-in {
+  animation: hero-in 350ms 150ms ease-out both;
+}
+@keyframes hero-in {
+  from { opacity: 0; translate: 0 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-surge, .hero-in { animation: none; }
+}
+
+/* Message inbox: the client's bubbles are light lime, yours stay peach and turquoise. */
+.bubble-client {
+  background: rgb(190 242 100 / 0.16);
+  border: 1px solid rgb(190 242 100 / 0.3);
+}
+:root[data-theme="light"] .bubble-client {
+  background: rgb(217 249 157 / 0.65);
+  border-color: rgb(132 204 22 / 0.35);
+}
+
+/* Folding the hero: the card shrinks away and its coin flies up into the HOME pill. */
+.hero-out {
+  animation: hero-out 320ms ease-in both;
+}
+@keyframes hero-out {
+  to { opacity: 0; scale: 0.96 0.6; translate: 0 -12px; }
+}
+.coin-fly-in {
+  animation: coin-fly-in 600ms cubic-bezier(0.2, 0.9, 0.2, 1.2) both;
+}
+@keyframes coin-fly-in {
+  from { opacity: 0; translate: -40% 140px; scale: 2.4; rotate: -200deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-out, .coin-fly-in { animation: none; }
+}
+
+/* Landing: the small side bolt glows softly in the logo colours (components/landing/side-bolt.tsx). */
+.side-bolt-mark {
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--brand-from) 60%, transparent))
+    drop-shadow(0 0 20px color-mix(in srgb, var(--brand-to) 30%, transparent));
 }

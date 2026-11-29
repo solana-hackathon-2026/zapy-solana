@@ -1,8 +1,6 @@
-export default function Page() {
-  return (
-    <main className="p-6">
-      <h1 className="text-2xl font-semibold">Clients</h1>
-      <p>Not built yet.</p>
-    </main>
-  );
+import { listClients } from "@/lib/clients/data";
+import { ClientList } from "./client-list";
+
+export default async function Page() {
+  return <ClientList clients={await listClients()} newHref="/clients/new" />;
 }

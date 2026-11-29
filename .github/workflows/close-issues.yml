@@ -1,0 +1,39 @@
+name: Close issues on dev
+
+# GitHub only applies "Closes #1" on merges into the default branch.
+# This does the same for pull requests merged into dev.
+on:
+  pull_request:
+    types: [closed]
+    branches: [dev]
+
+permissions:
+  issues: write
+
+jobs:
+  close:
+    # Pull requests from forks get a read-only token, so they are skipped.
+    if: >-
+      github.event.pull_request.merged &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Close the issues named in the description
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          numbers=$(printf '%s' "$PR_BODY" \
+            | grep -oiwE '(close[sd]?|fix(es|ed)?|resolve[sd]?):?[[:space:]]+#[0-9]+' \
+            | grep -oE '[0-9]+$' | sort -un || true)
+          for number in $numbers; do
+            # Skip pull requests and issues that are already closed.
+            open=$(gh api "repos/$GH_REPO/issues/$number" \
+              --jq '.state == "open" and (has("pull_request") | not)' || echo false)
+            if [ "$open" = "true" ]; then
+              gh issue close "$number" --comment "Closed by #$PR_NUMBER, merged into dev."
+            fi
+          done
