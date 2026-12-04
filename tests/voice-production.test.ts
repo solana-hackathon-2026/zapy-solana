@@ -5,7 +5,7 @@ const { generateVoiceNote, simulatedReason } = await import("@/lib/elevenlabs");
 
 const options = { voiceId: "x", tone: "friendly" as const, speed: 1 };
 
-describe("live voice is off in production until login exists", () => {
+describe("live voice stays simulated in production to control spend", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
